@@ -1,0 +1,34 @@
+# Build artifacts and caches
+.build/
+.build-work/
+dist/
+work/
+DerivedData/
+*.swiftpm/
+
+# Signing material and secrets (never commit)
+signing/
+*.keychain
+*.keychain-db
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.mobileprovision
+.env
+.env.*
+
+# Packaged binaries and archives
+*.app/
+*.dmg
+*.zip
+*.dSYM/
+*.dSYM.zip
+
+# macOS and editor files
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp
