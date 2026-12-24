@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trio — macOS 效率工具文档</title>
+  <meta name="description" content="Trio is a native macOS menu bar utility combining window switching, clipboard history, screenshot annotation, scrolling capture, and region recording." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Trio — Native macOS Menu Bar Utility" />
+  <meta property="og:description" content="Window switcher, clipboard history, screenshot annotation &amp; pinning, scrolling capture, and screen recording. Zero third-party dependencies, kernel-sandboxed." />
+  <meta property="og:url" content="https://kzwrime.github.io/Trio/" />
+  <meta property="og:image" content="https://kzwrime.github.io/Trio/assets/trio-icon.png" />
+  <link rel="canonical" href="https://kzwrime.github.io/Trio/" />
+  <link rel="icon" type="image/png" href="./assets/trio-icon.png" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --border: rgba(15, 23, 42, 0.085);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1668e8;
+      --accent-hover: #1256c2;
+      --accent-soft: rgba(22, 104, 232, 0.08);
+      --accent-border: rgba(22, 104, 232, 0.22);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.085);
+      --success-border: rgba(21, 128, 61, 0.22);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.08);
+      --warn-border: rgba(180, 83, 9, 0.22);
+      --code-bg: #0e1525;
+      --code-head: #151e31;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --code-cmd: #7dd3fc;
+      --code-flag: #a5b4fc;
+      --code-comment: #8ea0b8;
+      --code-str: #86efac;
+      --kbd-bg: #f1f5f9;
+      --kbd-border: rgba(15, 23, 42, 0.16);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.035);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b101b;
+      --surface: #111827;
+      --surface-subtle: #161f31;
+      --surface-glass: rgba(17, 24, 39, 0.82);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #5298ff;
+      --accent-hover: #70abff;
+      --accent-soft: rgba(82, 152, 255, 0.14);
+      --accent-border: rgba(82, 152, 255, 0.28);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.12);
+      --success-border: rgba(74, 222, 128, 0.26);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.11);
+      --warn-border: rgba(251, 191, 36, 0.26);
+      --code-bg: #070b13;
+      --code-head: #0d1320;
+      --kbd-bg: #1e293b;
+      --kbd-border: rgba(148, 163, 184, 0.28);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 380px at 80% -120px, rgba(22, 104, 232, 0.09), transparent 68%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Icons */
+    .ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ico-lg { width: 17px; height: 17px; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      font-weight: 680;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 2px 5px rgba(22, 104, 232, 0.24));
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-switch button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .lang-switch button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none !important;
+      transition: border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Layout */
+    .shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 24px 68px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      overflow-x: clip;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .toc-list a:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sidebar-meta {
+      margin-top: 12px;
+      padding: 11px 10px 2px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-meta span {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-meta strong {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Main */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px 36px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-icon {
+      width: 108px;
+      height: 108px;
+      filter: drop-shadow(0 12px 22px rgba(22, 104, 232, 0.24));
+    }
+
+    .hero-eyebrow {
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 29px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 720;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14.8px;
+      max-width: 610px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      text-decoration: none !important;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 12.2px;
+      color: var(--text-muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meta-item.safe {
+      color: var(--success);
+      font-weight: 550;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 19.5px;
+      letter-spacing: -0.015em;
+      font-weight: 680;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-index {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .section-lead {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin: 12px 0 16px;
+    }
+
+    .callout strong { color: var(--text); }
+
+    .callout.info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .callout.info .ico { color: var(--accent); margin-top: 3px; }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+    .callout.warn .ico { color: var(--warn); margin-top: 3px; }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.8px;
+      font-weight: 560;
+      padding: 5px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 13px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-body {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .step-title {
+      font-weight: 650;
+      font-size: 14.5px;
+      margin-bottom: 3px;
+    }
+
+    .step-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    /* Code blocks */
+    .code-card {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      margin: 8px 0 4px;
+      max-width: 100%;
+    }
+
+    .code-head {
+      background: var(--code-head);
+      padding: 6px 10px 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.11);
+    }
+
+    .code-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--code-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 11.2px;
+      font-weight: 560;
+      padding: 2px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(82, 152, 255, 0.2);
+      border-color: rgba(82, 152, 255, 0.55);
+      color: #fff;
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--code-text);
+    }
+
+    pre .c { color: var(--code-comment); }
+    pre .k { color: var(--code-cmd); }
+    pre .f { color: var(--code-flag); }
+    pre .s { color: var(--code-str); }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      padding: 1px 5.5px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text);
+      background: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      margin: 0 1px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* Permission Cards */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .perm-card {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .perm-card.checked {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .perm-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 13.8px;
+    }
+
+    .perm-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .perm-badge {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .perm-badge.rec {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .perm-desc {
+      font-size: 12.8px;
+      color: var(--text-secondary);
+      line-height: 1.56;
+    }
+
+    .perm-status {
+      font-size: 12.2px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Shortcuts */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.3px;
+      font-weight: 560;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-input {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 12.8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      min-width: 190px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.4px;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 14px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 650;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: var(--surface-subtle); }
+
+    .cat-chip {
+      display: inline-block;
+      font-size: 11.2px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .feature-card {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px 17px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-card h3 .ico { color: var(--accent); }
+
+    .feature-card ul {
+      margin: 0;
+      padding-left: 17px;
+      color: var(--text-secondary);
+      font-size: 13.2px;
+      line-height: 1.66;
+    }
+
+    .feature-card li { margin-bottom: 4px; }
+    .feature-card li:last-child { margin-bottom: 0; }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    /* Security */
+    .sec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sec-box {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px 17px;
+    }
+
+    .sec-box h3 {
+      margin: 0 0 9px;
+      font-size: 14px;
+      font-weight: 660;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sec-box.good h3 { color: var(--success); }
+    .sec-box.limit h3 { color: var(--warn); }
+
+    .sec-box ul {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .sec-box li { margin-bottom: 5px; }
+
+    /* Accordion */
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      margin-bottom: 9px;
+    }
+
+    details:last-child { margin-bottom: 0; }
+
+    summary {
+      padding: 12px 15px;
+      font-weight: 620;
+      font-size: 13.8px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+
+    details[open] summary::after {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    .details-body {
+      padding: 0 15px 14px;
+      font-size: 13.4px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 4px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.2px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 18px 16px 48px;
+      }
+      .sidebar { position: static; }
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .toc-list a {
+        padding: 4px 10px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+      .sidebar-meta { display: none; }
+      .perm-grid { grid-template-columns: minmax(0, 1fr); }
+      .feature-grid, .sec-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 22px 18px;
+        gap: 14px;
+      }
+      .hero-icon { width: 76px; height: 76px; }
+      .hero h1 { font-size: 23px; }
+      .section { padding: 20px 16px; }
+      .topbar-inner { padding: 10px 14px; }
+      .version-pill, .gh-label, .theme-label { display: none; }
+      .segmented { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .segmented button { text-align: center; padding: 6px 8px; font-size: 12px; }
+      .search-input { width: 100%; min-width: 0; }
+      pre { font-size: 12px; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .topbar, .sidebar, .copy-btn, .filter-bar, .segmented, .hero-actions { display: none !important; }
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 0; max-width: none; }
+      .section, .hero { box-shadow: none; break-inside: avoid; border-color: #d4d4d8; }
+      .tab-panel { display: block !important; margin-bottom: 14px; }
+      pre { white-space: pre-wrap; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="./index.html" id="homeLink">
+        <img src="./assets/trio-icon.png" alt="Trio" />
+        <span>Trio</span>
+        <span class="version-pill">Docs</span>
+      </a>
+      <div class="controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" class="active">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+          <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" id="themeLabel">深色</span>
+        </button>
+        <a class="icon-btn" href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span class="gh-label">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" aria-label="Table of contents">
+      <div class="toc-heading" data-i18n="toc.heading">目录</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#install" class="active" data-i18n="toc.install">安装与运行</a></li>
+        <li><a href="#permissions" data-i18n="toc.permissions">系统权限</a></li>
+        <li><a href="#shortcuts" data-i18n="toc.shortcuts">快捷键参考</a></li>
+        <li><a href="#features" data-i18n="toc.features">功能概览</a></li>
+        <li><a href="#security" data-i18n="toc.security">安全与隐私</a></li>
+        <li><a href="#troubleshooting" data-i18n="toc.troubleshooting">故障排查与卸载</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <span><span>ID</span><strong>local.trio.app</strong></span>
+        <span><span>Size</span><strong>~4.7 MB</strong></span>
+        <span><span>Arch</span><strong>arm64 / x86_64</strong></span>
+        <span><span>macOS</span><strong>14.0+</strong></span>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <img class="hero-icon" src="./assets/trio-icon.png" alt="Trio App Icon" />
+        <div>
+          <div class="hero-eyebrow"><a href="./index.html" id="backHome" style="color:inherit;opacity:.85;">← Trio</a> · <span data-i18n="hero.eyebrow">macOS 原生菜单栏工具</span></div>
+          <h1 data-i18n="hero.title">Trio 用户文档</h1>
+          <p data-i18n="hero.lead">Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#install">
+              <span data-i18n="hero.ctaInstall">安装指南</span>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a class="btn-secondary" href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span data-i18n="hero.ctaSource">查看源码</span>
+            </a>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-item">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              <span data-i18n="meta.arch">通用二进制（arm64 &amp; x86_64）</span>
+            </span>
+            <span class="meta-item safe">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span data-i18n="meta.sandbox">内核沙箱隔离</span>
+            </span>
+            <span class="meta-item">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span data-i18n="meta.req">macOS 14.0+ · 约 4.7 MB</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 Installation -->
+      <section class="section" id="install">
+        <div class="section-head">
+          <h2><span class="sec-index">01</span><span data-i18n="install.title">安装与运行</span></h2>
+          <div class="segmented" role="tablist">
+            <button type="button" class="active" data-tab="prebuilt" role="tab" aria-selected="true" data-i18n="install.tabPrebuilt">预编译应用</button>
+            <button type="button" data-tab="source" role="tab" aria-selected="false" data-i18n="install.tabSource">从源码构建</button>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div data-i18n-html="install.cliNote"><strong>命令行说明：</strong>Trio 为纯图形界面菜单栏应用，不提供 CLI 子命令或 URL Scheme。下列终端命令用于安装、解除 Gatekeeper 隔离、校验签名、打开系统权限页、从源码构建及卸载。</div>
+        </div>
+
+        <!-- Prebuilt -->
+        <div class="tab-panel active" id="tab-prebuilt">
+          <p class="section-lead" data-i18n-html="install.prebuiltLead">未经过 Apple 公证的自签名版本（<code class="inline">Trio Local Signing</code>）在下载后会被 macOS Gatekeeper 拦截。确认文件来源可信后，请按以下步骤安装：</p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <div class="step-title" data-i18n="install.p1Title">解压并安装至「应用程序」</div>
+                <div class="step-desc" data-i18n-html="install.p1Desc">建议使用 <code class="inline">ditto</code> 解压或拷贝，以完整保留代码签名与文件权限。若已存在旧版，请先退出进程。</div>
+                <div class="code-card">
+                  <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+                  <pre><code data-i18n-code="install.p1Code"></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <div class="step-title" data-i18n="install.p2Title">移除隔离属性并启动</div>
+                <div class="step-desc" data-i18n-html="install.p2Desc">仅移除 <code class="inline">com.apple.quarantine</code> 扩展属性，不改动原有签名，便于同证书更新时沿用已授予的系统权限。</div>
+                <div class="code-card">
+                  <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+                  <pre><code data-i18n-code="install.p2Code"></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <div class="step-title" data-i18n="install.p3Title">校验完整性、架构与签名（推荐）</div>
+                <div class="step-desc" data-i18n="install.p3Desc">核对应用未在传输中损坏，并检查通用二进制架构与签名状态。</div>
+                <div class="code-card">
+                  <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+                  <pre><code data-i18n-code="install.p3Code"></code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div data-i18n-html="install.resignWarn"><strong>签名提示：</strong>若 <code class="inline">codesign --verify</code> 通过，请勿再执行 ad-hoc 重签（<code class="inline">codesign --sign -</code>）。变更签名身份会导致更新后必须重新授予系统权限。</div>
+          </div>
+        </div>
+
+        <!-- Source -->
+        <div class="tab-panel" id="tab-source">
+          <p class="section-lead" data-i18n="install.sourceLead">从源码本地构建可完整审计代码，并会在本机生成独立的自签名证书用于维持系统权限。</p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <div class="step-title" data-i18n="install.s1Title">准备 Xcode 命令行工具</div>
+                <div class="code-card">
+                  <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+                  <pre><code data-i18n-code="install.s1Code"></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <div class="step-title" data-i18n="install.s2Title">克隆仓库、测试并构建通用版</div>
+                <div class="step-desc" data-i18n-html="install.s2Desc">构建缓存与本地签名钥匙串默认存放在 <code class="inline">./.build-work</code>，产物输出至 <code class="inline">./dist/Trio.app</code>。切勿提交或分发 <code class="inline">.build-work/signing</code> 目录。</div>
+                <div class="code-card">
+                  <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+                  <pre><code data-i18n-code="install.s2Code"></code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout info">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div data-i18n="install.compatNote">兼容性说明：通用包同时包含 arm64 与 x86_64 架构，最低要求 macOS 14.0。当前已在 macOS 26.6（Apple 芯片）环境完成实测。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 Permissions -->
+      <section class="section" id="permissions">
+        <div class="section-head">
+          <h2><span class="sec-index">02</span><span data-i18n="perm.title">系统权限</span></h2>
+          <span class="perm-status" id="permStatus">0 / 3</span>
+        </div>
+        <p class="section-lead" data-i18n="perm.lead">Trio 为菜单栏应用（无 Dock 图标）。首次启动后，请在「系统设置」中配置以下三项隐私权限：</p>
+
+        <div class="perm-grid">
+          <div class="perm-card" data-perm="ax">
+            <label class="perm-check">
+              <input type="checkbox" />
+              <span data-i18n="perm.axTitle">辅助功能</span>
+              <span class="perm-badge" data-i18n="perm.required">必需</span>
+            </label>
+            <div class="perm-desc" data-i18n="perm.axDesc">用于窗口切换定位、长截图自动滚动，以及选中剪贴板条目后发送粘贴指令（⌘V）。</div>
+          </div>
+
+          <div class="perm-card" data-perm="sc">
+            <label class="perm-check">
+              <input type="checkbox" />
+              <span data-i18n="perm.scTitle">屏幕录制</span>
+              <span class="perm-badge" data-i18n="perm.required">必需</span>
+            </label>
+            <div class="perm-desc" data-i18n="perm.scDesc">用于截图、窗口缩略图与停留预览、滚动长截图及区域录屏。授权后需重启 Trio。</div>
+          </div>
+
+          <div class="perm-card" data-perm="pb">
+            <label class="perm-check">
+              <input type="checkbox" />
+              <span data-i18n="perm.pbTitle">从其他 App 粘贴</span>
+              <span class="perm-badge rec" data-i18n="perm.recommended">建议</span>
+            </label>
+            <div class="perm-desc" data-i18n="perm.pbDesc">设为「允许」，以避免 macOS 在读取剪贴板时反复弹出确认提示。</div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+          <pre><code data-i18n-code="perm.cmdCode"></code></pre>
+        </div>
+      </section>
+
+      <!-- 03 Shortcuts -->
+      <section class="section" id="shortcuts">
+        <div class="section-head">
+          <h2><span class="sec-index">03</span><span data-i18n="sc.title">快捷键参考</span></h2>
+        </div>
+        <p class="section-lead" data-i18n="sc.lead">所有全局快捷键均可在菜单栏 Trio →「设置」中自定义。支持按分类筛选或关键词检索。</p>
+
+        <div class="filter-bar">
+          <div class="pill-row" id="shortcutPills">
+            <button class="pill active" type="button" data-cat="all" data-i18n="sc.catAll">全部</button>
+            <button class="pill" type="button" data-cat="global" data-i18n="sc.catGlobal">全局</button>
+            <button class="pill" type="button" data-cat="switcher" data-i18n="sc.catSwitcher">窗口切换</button>
+            <button class="pill" type="button" data-cat="clipboard" data-i18n="sc.catClipboard">剪贴板</button>
+            <button class="pill" type="button" data-cat="capture" data-i18n="sc.catCapture">截图与标注</button>
+            <button class="pill" type="button" data-cat="pin" data-i18n="sc.catPin">贴图</button>
+          </div>
+          <input class="search-input" id="shortcutSearch" type="search" placeholder="检索功能或按键…" data-i18n-placeholder="sc.search" />
+        </div>
+
+        <div class="table-wrap">
+          <table id="shortcutTable">
+            <thead>
+              <tr>
+                <th style="width:120px;" data-i18n="sc.colCat">分类</th>
+                <th style="width:220px;" data-i18n="sc.colKey">快捷键</th>
+                <th data-i18n="sc.colDesc">说明</th>
+              </tr>
+            </thead>
+            <tbody id="shortcutBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 04 Features -->
+      <section class="section" id="features">
+        <div class="section-head">
+          <h2><span class="sec-index">04</span><span data-i18n="feat.title">功能概览</span></h2>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 20h12a2 2 0 0 0 2-2V8"/></svg>
+              <span data-i18n="feat.wTitle">窗口切换器</span>
+            </h3>
+            <ul data-i18n-html="feat.wList"></ul>
+          </div>
+
+          <div class="feature-card">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              <span data-i18n="feat.cTitle">剪贴板历史</span>
+            </h3>
+            <ul data-i18n-html="feat.cList"></ul>
+          </div>
+
+          <div class="feature-card">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span data-i18n="feat.aTitle">截图、标注与打码</span>
+            </h3>
+            <ul data-i18n-html="feat.aList"></ul>
+            <div class="tool-row" id="toolRow"></div>
+          </div>
+
+          <div class="feature-card">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <span data-i18n="feat.rTitle">滚动长截图与录屏</span>
+            </h3>
+            <ul data-i18n-html="feat.rList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Security -->
+      <section class="section" id="security">
+        <div class="section-head">
+          <h2><span class="sec-index">05</span><span data-i18n="sec.title">安全与隐私</span></h2>
+        </div>
+        <p class="section-lead" data-i18n-html="sec.lead">Trio 遵循最小权限原则，以下明确列出已实现的防护机制及其客观边界。完整说明请参阅仓库中的 <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>。</p>
+
+        <div class="sec-grid">
+          <div class="sec-box good">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span data-i18n="sec.goodTitle">防护机制</span>
+            </h3>
+            <ul data-i18n-html="sec.goodList"></ul>
+          </div>
+
+          <div class="sec-box limit">
+            <h3>
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span data-i18n="sec.limitTitle">已知边界</span>
+            </h3>
+            <ul data-i18n-html="sec.limitList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 Troubleshooting -->
+      <section class="section" id="troubleshooting">
+        <div class="section-head">
+          <h2><span class="sec-index">06</span><span data-i18n="faq.title">故障排查与卸载</span></h2>
+        </div>
+
+        <details open>
+          <summary data-i18n="faq.q1">提示「已损坏，无法打开」或「无法验证开发者」</summary>
+          <div class="details-body">
+            <p data-i18n="faq.a1">未公证应用经由浏览器或隔空投送下载后会被 Gatekeeper 标记隔离。确认来源可信后移除隔离属性即可启动：</p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+              <pre><code data-i18n-code="faq.c1"></code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary data-i18n="faq.q2">已授权但应用仍提示缺少权限</summary>
+          <div class="details-body">
+            <p data-i18n="faq.a2">覆盖安装不同签名版本可能导致 TCC 缓存异常。可执行以下命令重置权限，随后重启 Trio 并重新授权：</p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+              <pre><code data-i18n-code="faq.c2"></code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary data-i18n="faq.q3">查看本地数据与录屏存储路径</summary>
+          <div class="details-body">
+            <div class="code-card">
+              <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+              <pre><code data-i18n-code="faq.c3"></code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary data-i18n="faq.q4">完全卸载 Trio（保留已录制视频）</summary>
+          <div class="details-body">
+            <p data-i18n-html="faq.a4">以下命令移除应用本体、加密固定数据、偏好设置、钥匙串项及 TCC 授权记录，但<strong>不会</strong>删除 <code class="inline">~/Movies/Trio</code> 中的录屏文件：</p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-label">zsh</span><button class="copy-btn" type="button">复制</button></div>
+              <pre><code data-i18n-code="faq.c4"></code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary data-i18n="faq.q5">关于私有接口与 Mac App Store</summary>
+          <div class="details-body">
+            <p data-i18n-html="faq.a5">为精确识别窗口 ID、所属 Space 并直接切换至指定窗口，Trio 仅在 <code class="inline">Sources/CSystem</code> 中动态调用少量 macOS 私有窗口接口。因公开 API 无等价能力，应用无法上架 Mac App Store，且在 macOS 大版本升级后可能需要适配。</p>
+          </div>
+        </details>
+      </section>
+
+      <footer>
+        <span data-i18n="footer.note">依据 Trio 1.0 源码核对 · 支持离线查阅与打印导出 PDF</span>
+        <div class="footer-links">
+          <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
+          <a href="https://github.com/kzwrime/Trio/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const I18N = {
+        zh: {
+          title: 'Trio — macOS 效率工具文档',
+          copy: '复制',
+          copied: '已复制',
+          dark: '深色',
+          light: '浅色',
+          emptyShortcuts: '未找到匹配的快捷键。',
+          permCount: (d, t) => `${d} / ${t}`,
+          'toc.heading': '目录',
+          'toc.install': '安装与运行',
+          'toc.permissions': '系统权限',
+          'toc.shortcuts': '快捷键参考',
+          'toc.features': '功能概览',
+          'toc.security': '安全与隐私',
+          'toc.troubleshooting': '故障排查与卸载',
+          'hero.eyebrow': 'macOS 原生菜单栏工具',
+          'hero.title': 'Trio 用户文档',
+          'hero.lead': 'Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。',
+          'hero.ctaInstall': '安装指南',
+          'hero.ctaSource': '查看源码',
+          'meta.arch': '通用二进制（arm64 & x86_64）',
+          'meta.sandbox': '内核沙箱隔离',
+          'meta.req': 'macOS 14.0+ · 约 4.7 MB',
+          'install.title': '安装与运行',
+          'install.tabPrebuilt': '预编译应用',
+          'install.tabSource': '从源码构建',
+          'install.cliNote': '<strong>命令行说明：</strong>Trio 为纯图形界面菜单栏应用，不提供 CLI 子命令或 URL Scheme。下列终端命令用于安装、解除 Gatekeeper 隔离、校验签名、打开系统权限页、从源码构建及卸载。',
+          'install.prebuiltLead': '未经过 Apple 公证的自签名版本（<code class="inline">Trio Local Signing</code>）在下载后会被 macOS Gatekeeper 拦截。确认文件来源可信后，请按以下步骤安装：',
+          'install.p1Title': '解压并安装至「应用程序」',
+          'install.p1Desc': '建议使用 <code class="inline">ditto</code> 解压或拷贝，以完整保留代码签名与文件权限。若已存在旧版，请先退出进程。',
+          'install.p1Code': `<span class="c"># 若已存在旧版，先退出并移除</span>
+<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
+
+<span class="c"># 从 zip 解压安装（保留签名与权限）</span>
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> ~/Downloads/Trio.zip /Applications/
+
+<span class="c"># 若已解压为 Trio.app，改用：</span>
+<span class="c"># ditto ~/Downloads/Trio.app /Applications/Trio.app</span>`,
+          'install.p2Title': '移除隔离属性并启动',
+          'install.p2Desc': '仅移除 <code class="inline">com.apple.quarantine</code> 扩展属性，不改动原有签名，便于同证书更新时沿用已授予的系统权限。',
+          'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'install.p3Title': '校验完整性、架构与签名（推荐）',
+          'install.p3Desc': '核对应用未在传输中损坏，并检查通用二进制架构与签名状态。',
+          'install.p3Code': `<span class="k">codesign</span> <span class="f">--verify</span> <span class="f">--strict</span> <span class="f">--all-architectures</span> /Applications/Trio.app
+<span class="k">lipo</span> <span class="f">-info</span> /Applications/Trio.app/Contents/MacOS/Trio
+<span class="k">codesign</span> <span class="f">-dv</span> <span class="f">--verbose=2</span> /Applications/Trio.app 2>&1 \\
+  | <span class="k">grep</span> <span class="f">-E</span> <span class="s">'Identifier|Authority|Runtime|Format'</span>`,
+          'install.resignWarn': '<strong>签名提示：</strong>若 <code class="inline">codesign --verify</code> 通过，请勿再执行 ad-hoc 重签（<code class="inline">codesign --sign -</code>）。变更签名身份会导致更新后必须重新授予系统权限。',
+          'install.sourceLead': '从源码本地构建可完整审计代码，并会在本机生成独立的自签名证书用于维持系统权限。',
+          'install.s1Title': '准备 Xcode 命令行工具',
+          'install.s1Code': `<span class="k">xcode-select</span> <span class="f">-p</span> || <span class="k">xcode-select</span> <span class="f">--install</span>
+<span class="k">swift</span> <span class="f">--version</span>`,
+          'install.s2Title': '克隆仓库、测试并构建通用版',
+          'install.s2Desc': '构建缓存与本地签名钥匙串默认存放在 <code class="inline">./.build-work</code>，产物输出至 <code class="inline">./dist/Trio.app</code>。切勿提交或分发 <code class="inline">.build-work/signing</code> 目录。',
+          'install.s2Code': `<span class="k">git</span> clone https://github.com/kzwrime/Trio.git
+<span class="k">cd</span> Trio
+
+<span class="c"># 运行核心逻辑单元测试</span>
+./Scripts/test.sh
+
+<span class="c"># 编译通用版（arm64 + x86_64）并安装启动</span>
+./Scripts/build.sh
+<span class="k">ditto</span> ./dist/Trio.app /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'install.compatNote': '兼容性说明：通用包同时包含 arm64 与 x86_64 架构，最低要求 macOS 14.0。当前已在 macOS 26.6（Apple 芯片）环境完成实测。',
+          'perm.title': '系统权限',
+          'perm.lead': 'Trio 为菜单栏应用（无 Dock 图标）。首次启动后，请在「系统设置」中配置以下三项隐私权限：',
+          'perm.required': '必需',
+          'perm.recommended': '建议',
+          'perm.axTitle': '辅助功能',
+          'perm.axDesc': '用于窗口切换定位、长截图自动滚动，以及选中剪贴板条目后发送粘贴指令（⌘V）。',
+          'perm.scTitle': '屏幕录制',
+          'perm.scDesc': '用于截图、窗口缩略图与停留预览、滚动长截图及区域录屏。授权后需重启 Trio。',
+          'perm.pbTitle': '从其他 App 粘贴',
+          'perm.pbDesc': '设为「允许」，以避免 macOS 在读取剪贴板时反复弹出确认提示。',
+          'perm.cmdCode': `<span class="c"># 直达对应系统设置页</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard"</span>
+
+<span class="c"># 授权完成后重启 Trio</span>
+<span class="k">pkill</span> <span class="f">-x</span> Trio; <span class="k">sleep</span> 0.5; <span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'sc.title': '快捷键参考',
+          'sc.lead': '所有全局快捷键均可在菜单栏 Trio →「设置」中自定义。支持按分类筛选或关键词检索。',
+          'sc.catAll': '全部',
+          'sc.catGlobal': '全局',
+          'sc.catSwitcher': '窗口切换',
+          'sc.catClipboard': '剪贴板',
+          'sc.catCapture': '截图与标注',
+          'sc.catPin': '贴图',
+          'sc.search': '检索功能或按键…',
+          'sc.colCat': '分类',
+          'sc.colKey': '快捷键',
+          'sc.colDesc': '说明',
+          'feat.title': '功能概览',
+          'feat.wTitle': '窗口切换器',
+          'feat.wList': `<li>支持<strong>缩略图</strong>与<strong>文字列表</strong>两种视图。</li>
+<li>键入即检索窗口标题及应用名，支持拼音全拼、首字母缩写与空格分词。</li>
+<li>「停住」模式下松开 <kbd>⌥</kbd> 仍可继续输入、点击或使用方向键切换。</li>
+<li>原位半透明预览在录屏期间自动隐藏；共享屏幕时可能对参会者可见。</li>`,
+          'feat.cTitle': '剪贴板历史',
+          'feat.cList': `<li>默认仅驻留内存，<strong>8 小时自动过期</strong>；上限 100 条 / 总计 128 MB（单条上限 20 MB）。</li>
+<li>支持敏感信息过滤、锁屏清空及自定义排除应用列表。</li>
+<li>固定条目不过期；可选启用 AES-256-GCM 加密落盘，密钥存钥匙串。</li>
+<li>Trio 写入剪贴板的内容限定本机，不经通用剪贴板同步。</li>`,
+          'feat.aTitle': '截图、标注与打码',
+          'feat.aList': `<li>箭头支持<strong>实心、线条、虚线、渐粗</strong>四种样式，两端箭头可独立开关。</li>
+<li>打码区分<strong>形状</strong>（笔绘 / 方形）与<strong>填充</strong>（油墨笔触 / 马赛克 / 实心）。</li>
+<li>油墨与马赛克仅从起点周边可见画面取色，不读取被遮挡区域的原始内容。</li>`,
+          'feat.rTitle': '滚动长截图与录屏',
+          'feat.rList': `<li><strong>长截图</strong>：选区后按 <kbd>⌘</kbd><kbd>L</kbd> 默认慢速自动滚动（需辅助功能）；滚轮随时接管，单击暂停/继续，手动滚动自动限速。</li>
+<li>悬浮输入框与顶栏仅保留一次；建议仅框选正文区域，避开静止侧栏与全区域动画。</li>
+<li><strong>录屏</strong>：HEVC 编码、30 fps，三档长边上限（1280 / 1920 / 3840 px），可选录系统声音（不录麦克风）。</li>
+<li>保存于 <code class="inline">~/Movies/Trio</code>；磁盘余量低于 <strong>1 GB</strong> 时自动停止并保存；点击「放弃」将彻底删除，不进入废纸篓。</li>`,
+          tools: ['1 矩形', '2 椭圆', '3 箭头', '4 画笔', '5 荧光笔', '6 打码', '7 文字', '8 序号'],
+          'sec.title': '安全与隐私',
+          'sec.lead': 'Trio 遵循最小权限原则，以下明确列出已实现的防护机制及其客观边界。完整说明请参阅仓库中的 <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>。',
+          'sec.goodTitle': '防护机制',
+          'sec.goodList': `<li><strong>内核沙箱</strong>：通过 <code class="inline">sandbox_init</code> 禁止直接联网与创建子进程；隔离失败则停止记录剪贴板。</li>
+<li><strong>进程加固</strong>：启用 Hardened Runtime 并禁用核心转储（<code class="inline">RLIMIT_CORE = 0</code>）。</li>
+<li><strong>敏感过滤</strong>：跳过隐藏/临时标记内容、常见密码管理器（钥匙串、密码、1Password、Bitwarden、KeePassXC、Dashlane、LastPass、Enpass、Proton Pass、Strongbox 等）、疑似密钥及默认忽略远程剪贴板。</li>
+<li><strong>最小化按键拦截</strong>：平时仅使用系统热键；仅在切换器开启期间拦截按键，不记录输入。</li>
+<li><strong>加密落盘</strong>：固定条目可选写入 <code class="inline">pins.sealed</code>（AES-256-GCM，权限 <code class="inline">0600</code>，排除备份），密钥存钥匙串。</li>`,
+          'sec.limitTitle': '已知边界',
+          'sec.limitList': `<li>沙箱不阻止经由系统服务或其他进程的间接外传（Trio 无此类代码，但非内核强制隔离）。</li>
+<li>macOS 允许其他应用读取系统剪贴板的当前内容，属于系统机制。</li>
+<li>缺少隐藏或来源标记的浏览器扩展密码依赖启发式检测，可能存在遗漏或误判。</li>
+<li>过期内容会释放内存但不逐字节清零，亦可能被系统写入交换区。</li>
+<li>无法抵御拥有管理员权限的恶意软件或已获屏幕录制权限的其他软件。</li>
+<li>打码形状仍会透露长度与位置，未涂抹边缘不受保护；高敏感内容建议直接裁切，且此前复制的原图可能仍留存于剪贴板历史。</li>`,
+          'faq.title': '故障排查与卸载',
+          'faq.q1': '提示「已损坏，无法打开」或「无法验证开发者」',
+          'faq.a1': '未公证应用经由浏览器或隔空投送下载后会被 Gatekeeper 标记隔离。确认来源可信后移除隔离属性即可启动：',
+          'faq.c1': `<span class="k">xattr</span> <span class="f">-l</span> /Applications/Trio.app
+<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'faq.q2': '已授权但应用仍提示缺少权限',
+          'faq.a2': '覆盖安装不同签名版本可能导致 TCC 缓存异常。可执行以下命令重置权限，随后重启 Trio 并重新授权：',
+          'faq.c2': `<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">tccutil</span> reset Accessibility local.trio.app
+<span class="k">tccutil</span> reset ScreenCapture local.trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'faq.q3': '查看本地数据与录屏存储路径',
+          'faq.c3': `<span class="k">open</span> ~/Movies/Trio
+<span class="k">defaults</span> read local.trio.app
+<span class="k">ls</span> <span class="f">-la</span> ~/Library/Application\\ Support/Trio/`,
+          'faq.q4': '完全卸载 Trio（保留已录制视频）',
+          'faq.a4': '以下命令移除应用本体、加密固定数据、偏好设置、钥匙串项及 TCC 授权记录，但<strong>不会</strong>删除 <code class="inline">~/Movies/Trio</code> 中的录屏文件：',
+          'faq.c4': `<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
+<span class="k">rm</span> <span class="f">-rf</span> ~/Library/Application\\ Support/Trio
+<span class="k">defaults</span> delete local.trio.app 2>/dev/null || true
+<span class="k">security</span> delete-generic-password <span class="f">-s</span> local.trio.app.pins 2>/dev/null || true
+<span class="k">tccutil</span> reset Accessibility local.trio.app 2>/dev/null || true
+<span class="k">tccutil</span> reset ScreenCapture local.trio.app 2>/dev/null || true`,
+          'faq.q5': '关于私有接口与 Mac App Store',
+          'faq.a5': '为精确识别窗口 ID、所属 Space 并直接切换至指定窗口，Trio 仅在 <code class="inline">Sources/CSystem</code> 中动态调用少量 macOS 私有窗口接口。因公开 API 无等价能力，应用无法上架 Mac App Store，且在 macOS 大版本升级后可能需要适配。',
+          'footer.note': '依据 Trio 1.0 源码核对 · 支持离线查阅与打印导出 PDF',
+          shortcuts: [
+            ['global', '全局', '<kbd>⌥</kbd><kbd>⇥</kbd>', '切换窗口（加 <kbd>⇧</kbd> 反向切换）'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>`</kbd>', '仅切换当前应用的窗口'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>V</kbd>', '打开剪贴板历史'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>A</kbd>', '截图（单击选中窗口或拖出区域）'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>S</kbd>', '截图并贴住（松开鼠标即悬浮置顶）'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>⇧</kbd><kbd>A</kbd>', '延时截图（默认 3 秒，再按一次取消）'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>R</kbd>', '开始录屏 / 再按一次停止'],
+            ['global', '全局', '<kbd>⌥</kbd><kbd>P</kbd>', '贴出当前剪贴板内容'],
+            ['switcher', '窗口切换', '直接键入', '按住 <kbd>⌥</kbd> 检索窗口标题与应用名，支持拼音、首字母与空格分词'],
+            ['switcher', '窗口切换', '<kbd>Space</kbd> / 双击 <kbd>⌥</kbd><kbd>⇥</kbd>', '停住面板，松开 <kbd>⌥</kbd> 后仍可继续检索、点击或按 <kbd>↩</kbd> 切换'],
+            ['switcher', '窗口切换', '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>', '移动选中项（<kbd>⌘</kbd><kbd>W</kbd> 关闭窗口，<kbd>Esc</kbd> 取消）'],
+            ['switcher', '窗口切换', '悬停 0.4s', '原位半透明预览（本轮后续窗口为 0.2s，可于设置调整或关闭）'],
+            ['clipboard', '剪贴板', '直接键入', '即时检索文本、图片与文件记录'],
+            ['clipboard', '剪贴板', '<kbd>↩</kbd> / <kbd>⇧</kbd><kbd>↩</kbd>', '粘贴选中条目 / 仅粘贴纯文本'],
+            ['clipboard', '剪贴板', '<kbd>⌘</kbd><kbd>1</kbd>–<kbd>9</kbd>', '快速粘贴前 9 条记录'],
+            ['clipboard', '剪贴板', '<kbd>⌘</kbd><kbd>P</kbd> / <kbd>⌘</kbd><kbd>⌫</kbd>', '固定条目（不过期）/ 删除条目'],
+            ['capture', '截图与标注', '<kbd>1</kbd>–<kbd>8</kbd>', '选择工具：1 矩形、2 椭圆、3 箭头、4 画笔、5 荧光笔、6 打码、7 文字、8 序号'],
+            ['capture', '截图与标注', '<kbd>V</kbd> / 按住 <kbd>⌘</kbd>', '切换选择指针，编辑属性、方向键微调或 <kbd>⌫</kbd> 删除'],
+            ['capture', '截图与标注', '<kbd>⌘</kbd><kbd>Z</kbd> / <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd>', '撤销 / 重做标注'],
+            ['capture', '截图与标注', '<kbd>C</kbd>', '未选区时拷贝光标处颜色'],
+            ['capture', '截图与标注', '<kbd>↩</kbd> / <kbd>⌘</kbd><kbd>S</kbd>', '拷贝至剪贴板 / 保存为文件'],
+            ['capture', '截图与标注', '<kbd>⌘</kbd><kbd>P</kbd> / <kbd>F3</kbd>', '将截图贴到屏幕置顶'],
+            ['capture', '截图与标注', '<kbd>⌘</kbd><kbd>L</kbd>', '启动滚动长截图（需在标注前使用）'],
+            ['capture', '截图与标注', '<kbd>⌘</kbd><kbd>R</kbd>', '录制当前选区（需在标注前使用）'],
+            ['pin', '贴图', '拖动 / 滚轮', '移动位置 / 缩放贴图'],
+            ['pin', '贴图', '<kbd>⌥</kbd> + 滚轮', '调节透明度'],
+            ['pin', '贴图', '<kbd>Space</kbd> / 双击 · <kbd>Esc</kbd>', '进入标注（<kbd>↩</kbd> 保留改动）/ 关闭贴图']
+          ]
+        },
+        en: {
+          title: 'Trio — macOS Utility Documentation',
+          copy: 'Copy',
+          copied: 'Copied',
+          dark: 'Dark',
+          light: 'Light',
+          emptyShortcuts: 'No matching shortcuts found.',
+          permCount: (d, t) => `${d} / ${t}`,
+          'toc.heading': 'Contents',
+          'toc.install': 'Installation',
+          'toc.permissions': 'Permissions',
+          'toc.shortcuts': 'Shortcuts',
+          'toc.features': 'Features',
+          'toc.security': 'Security & Privacy',
+          'toc.troubleshooting': 'Troubleshooting',
+          'hero.eyebrow': 'Native macOS Menu Bar Utility',
+          'hero.title': 'Trio Documentation',
+          'hero.lead': 'Trio integrates a window switcher, clipboard history, screenshot annotation and pinning, scrolling capture, and region recording. Built with Swift and AppKit with zero third-party dependencies, its main process disables networking and subprocess creation via kernel sandboxing.',
+          'hero.ctaInstall': 'Get Started',
+          'hero.ctaSource': 'View Source',
+          'meta.arch': 'Universal Binary (arm64 & x86_64)',
+          'meta.sandbox': 'Kernel Sandboxed',
+          'meta.req': 'macOS 14.0+ · ~4.7 MB',
+          'install.title': 'Installation',
+          'install.tabPrebuilt': 'Prebuilt App',
+          'install.tabSource': 'Build from Source',
+          'install.cliNote': '<strong>CLI Scope:</strong> Trio is a GUI-only menu bar application and exposes no CLI subcommands or URL scheme. The commands below cover installation, Gatekeeper quarantine removal, signature verification, system permission deep links, building from source, and uninstallation.',
+          'install.prebuiltLead': 'Self-signed builds (<code class="inline">Trio Local Signing</code>) are not notarized by Apple and are blocked by Gatekeeper after download. Once you trust the source, install as follows:',
+          'install.p1Title': 'Extract and move to Applications',
+          'install.p1Desc': 'Use <code class="inline">ditto</code> to preserve code signatures and permissions. Quit any existing Trio process first.',
+          'install.p1Code': `<span class="c"># Quit and remove any previous copy</span>
+<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
+
+<span class="c"># Extract from zip archive (preserves signature)</span>
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> ~/Downloads/Trio.zip /Applications/
+
+<span class="c"># Or copy an already extracted Trio.app:</span>
+<span class="c"># ditto ~/Downloads/Trio.app /Applications/Trio.app</span>`,
+          'install.p2Title': 'Clear quarantine attribute and launch',
+          'install.p2Desc': 'Removes only <code class="inline">com.apple.quarantine</code> while leaving the existing signature intact so granted permissions carry across updates signed by the same certificate.',
+          'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'install.p3Title': 'Verify integrity, architectures, and signature (recommended)',
+          'install.p3Desc': 'Confirm the bundle was not corrupted in transit and inspect its universal binary and signing metadata.',
+          'install.p3Code': `<span class="k">codesign</span> <span class="f">--verify</span> <span class="f">--strict</span> <span class="f">--all-architectures</span> /Applications/Trio.app
+<span class="k">lipo</span> <span class="f">-info</span> /Applications/Trio.app/Contents/MacOS/Trio
+<span class="k">codesign</span> <span class="f">-dv</span> <span class="f">--verbose=2</span> /Applications/Trio.app 2>&1 \\
+  | <span class="k">grep</span> <span class="f">-E</span> <span class="s">'Identifier|Authority|Runtime|Format'</span>`,
+          'install.resignWarn': '<strong>Signing Note:</strong> If <code class="inline">codesign --verify</code> passes, avoid re-signing ad-hoc (<code class="inline">codesign --sign -</code>). Changing the signing identity invalidates macOS privacy permissions on future updates.',
+          'install.sourceLead': 'Building locally lets you audit all source code and generates your own local self-signed identity to keep permissions stable across rebuilds.',
+          'install.s1Title': 'Install Xcode Command Line Tools',
+          'install.s1Code': `<span class="k">xcode-select</span> <span class="f">-p</span> || <span class="k">xcode-select</span> <span class="f">--install</span>
+<span class="k">swift</span> <span class="f">--version</span>`,
+          'install.s2Title': 'Clone, test, and build the universal app',
+          'install.s2Desc': 'Build caches and the local signing keychain are placed under <code class="inline">./.build-work</code>; output is written to <code class="inline">./dist/Trio.app</code>. Never commit or distribute <code class="inline">.build-work/signing</code>.',
+          'install.s2Code': `<span class="k">git</span> clone https://github.com/kzwrime/Trio.git
+<span class="k">cd</span> Trio
+
+<span class="c"># Run core logic unit tests</span>
+./Scripts/test.sh
+
+<span class="c"># Build universal binary (arm64 + x86_64) and launch</span>
+./Scripts/build.sh
+<span class="k">ditto</span> ./dist/Trio.app /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'install.compatNote': 'Compatibility: Universal builds target macOS 14.0+ on both arm64 and x86_64. Testing to date has been performed on macOS 26.6 (Apple silicon).',
+          'perm.title': 'System Permissions',
+          'perm.lead': 'Trio runs as a menu bar utility (no Dock icon). Grant the following three permissions in System Settings after first launch:',
+          'perm.required': 'Required',
+          'perm.recommended': 'Recommended',
+          'perm.axTitle': 'Accessibility',
+          'perm.axDesc': 'Enables direct window switching, automatic scrolling capture, and sending paste (⌘V) for selected clipboard entries.',
+          'perm.scTitle': 'Screen Recording',
+          'perm.scDesc': 'Enables screenshots, window thumbnails and previews, scrolling capture, and recording. Relaunch Trio after granting.',
+          'perm.pbTitle': 'Paste from Other Apps',
+          'perm.pbDesc': 'Set to Allow to prevent macOS from prompting repeatedly when reading the pasteboard.',
+          'perm.cmdCode': `<span class="c"># Open System Settings panes directly</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"</span>
+<span class="k">open</span> <span class="s">"x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard"</span>
+
+<span class="c"># Relaunch Trio after granting permissions</span>
+<span class="k">pkill</span> <span class="f">-x</span> Trio; <span class="k">sleep</span> 0.5; <span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'sc.title': 'Keyboard Shortcuts',
+          'sc.lead': 'All global shortcuts can be customized in Trio → Settings. Filter by category or search below.',
+          'sc.catAll': 'All',
+          'sc.catGlobal': 'Global',
+          'sc.catSwitcher': 'Switcher',
+          'sc.catClipboard': 'Clipboard',
+          'sc.catCapture': 'Capture',
+          'sc.catPin': 'Pins',
+          'sc.search': 'Search action or key…',
+          'sc.colCat': 'Category',
+          'sc.colKey': 'Shortcut',
+          'sc.colDesc': 'Description',
+          'feat.title': 'Features',
+          'feat.wTitle': 'Window Switcher',
+          'feat.wList': `<li>Supports both <strong>thumbnail</strong> and <strong>text list</strong> layouts.</li>
+<li>Type to filter by window title or app name with Pinyin, initials, and space-separated terms.</li>
+<li>Parked mode keeps the overlay open after releasing <kbd>⌥</kbd> for keyboard or pointer selection.</li>
+<li>In-place translucent preview is hidden during recording; it may remain visible during screen sharing.</li>`,
+          'feat.cTitle': 'Clipboard History',
+          'feat.cList': `<li>In-memory by default with <strong>8-hour expiry</strong>; capped at 100 items / 128 MB total (20 MB per item).</li>
+<li>Secret filtering, optional clear-on-lock, and per-app exclusion list.</li>
+<li>Pinned entries never expire; optional AES-256-GCM persistence with Keychain-managed key.</li>
+<li>Clipboard writes from Trio are marked local-only and excluded from Universal Clipboard sync.</li>`,
+          'feat.aTitle': 'Capture, Annotation & Redaction',
+          'feat.aList': `<li>Four arrow styles (<strong>filled, open, dashed, tapered</strong>) with independent start/end heads.</li>
+<li>Redaction separates <strong>shape</strong> (brush / rectangle) from <strong>fill</strong> (ink / mosaic / solid).</li>
+<li>Ink and mosaic sample only visible pixels around the starting region; covered pixels are never read.</li>`,
+          'feat.rTitle': 'Scrolling Capture & Recording',
+          'feat.rList': `<li><strong>Scrolling Capture</strong>: press <kbd>⌘</kbd><kbd>L</kbd> after selecting an area (requires Accessibility). Scroll manually anytime to take over; click to pause/resume.</li>
+<li>Sticky headers/inputs are deduplicated; select the scrolling body region to avoid static sidebars or full-frame animations.</li>
+<li><strong>Recording</strong>: HEVC at 30 fps across three max-dimension tiers (1280 / 1920 / 3840 px) with optional system audio (no microphone).</li>
+<li>Saved under <code class="inline">~/Movies/Trio</code>; stops and saves automatically when free space drops below <strong>1 GB</strong>. Discarding deletes immediately without Trash.</li>`,
+          tools: ['1 Rect', '2 Ellipse', '3 Arrow', '4 Pen', '5 Highlighter', '6 Redact', '7 Text', '8 Badge'],
+          'sec.title': 'Security & Privacy',
+          'sec.lead': 'Trio follows least-privilege design. The protections and explicit limitations below are documented in full in <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.',
+          'sec.goodTitle': 'Protections',
+          'sec.goodList': `<li><strong>Kernel Sandbox</strong>: <code class="inline">sandbox_init</code> denies direct network access and subprocess creation; clipboard logging halts if isolation fails.</li>
+<li><strong>Hardening</strong>: Built with Hardened Runtime and core dumps disabled (<code class="inline">RLIMIT_CORE = 0</code>).</li>
+<li><strong>Sensitive Filtering</strong>: Skips concealed/transient items, common password managers (Keychain Access, Passwords, 1Password, Bitwarden, KeePassXC, Dashlane, LastPass, Enpass, Proton Pass, Strongbox, etc.), suspected credentials, and remote clipboard entries by default.</li>
+<li><strong>Minimal Key Interception</strong>: Global hotkeys only when idle; key interception runs strictly while the switcher is open without logging input.</li>
+<li><strong>Encrypted Vault</strong>: Optional pinned storage in <code class="inline">pins.sealed</code> (AES-256-GCM, mode <code class="inline">0600</code>, excluded from backups) with Keychain key.</li>`,
+          'sec.limitTitle': 'Known Limitations',
+          'sec.limitList': `<li>Sandboxing does not block indirect exfiltration through system services or other processes (Trio contains no such code, but this is not kernel-enforced).</li>
+<li>macOS allows any app to read the current system pasteboard item.</li>
+<li>Browser extension credentials lacking concealed/source markers rely on heuristic detection and may miss or over-filter items.</li>
+<li>Expired entries are released without explicit memory zeroization and may be swapped by the OS.</li>
+<li>Does not defend against malware with administrator privileges or apps holding Screen Recording permission.</li>
+<li>Redaction shapes still reveal length and position, and uncovered edges remain visible. Crop highly sensitive content directly; earlier originals may remain in history.</li>`,
+          'faq.title': 'Troubleshooting & Uninstall',
+          'faq.q1': '“App is damaged” or “Developer cannot be verified”',
+          'faq.a1': 'Unnotarized downloads are quarantined by Gatekeeper. Once you trust the source, remove the quarantine attribute:',
+          'faq.c1': `<span class="k">xattr</span> <span class="f">-l</span> /Applications/Trio.app
+<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'faq.q2': 'Permissions appear granted but Trio reports them missing',
+          'faq.a2': 'Replacing an app signed with a different identity can stale the TCC cache. Reset the permissions and relaunch Trio:',
+          'faq.c2': `<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">tccutil</span> reset Accessibility local.trio.app
+<span class="k">tccutil</span> reset ScreenCapture local.trio.app
+<span class="k">open</span> <span class="f">-a</span> /Applications/Trio.app`,
+          'faq.q3': 'Inspect local data and recording locations',
+          'faq.c3': `<span class="k">open</span> ~/Movies/Trio
+<span class="k">defaults</span> read local.trio.app
+<span class="k">ls</span> <span class="f">-la</span> ~/Library/Application\\ Support/Trio/`,
+          'faq.q4': 'Completely uninstall Trio (keeps recorded videos)',
+          'faq.a4': 'Removes the app bundle, encrypted pin vault, preferences, Keychain key, and TCC grants. Recordings in <code class="inline">~/Movies/Trio</code> are <strong>not</strong> deleted:',
+          'faq.c4': `<span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
+<span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
+<span class="k">rm</span> <span class="f">-rf</span> ~/Library/Application\\ Support/Trio
+<span class="k">defaults</span> delete local.trio.app 2>/dev/null || true
+<span class="k">security</span> delete-generic-password <span class="f">-s</span> local.trio.app.pins 2>/dev/null || true
+<span class="k">tccutil</span> reset Accessibility local.trio.app 2>/dev/null || true
+<span class="k">tccutil</span> reset ScreenCapture local.trio.app 2>/dev/null || true`,
+          'faq.q5': 'Private APIs and Mac App Store availability',
+          'faq.a5': 'To resolve window IDs, Spaces, and direct window focus, Trio dynamically looks up a minimal set of private macOS window interfaces inside <code class="inline">Sources/CSystem</code>. Because equivalent public APIs do not exist, Trio cannot be distributed on the Mac App Store and may require adaptation after major macOS releases.',
+          'footer.note': 'Verified against Trio 1.0 source · Offline-ready & print-to-PDF friendly',
+          shortcuts: [
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>⇥</kbd>', 'Switch windows (add <kbd>⇧</kbd> to reverse)'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>`</kbd>', 'Switch windows of the active app'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>V</kbd>', 'Open clipboard history'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>A</kbd>', 'Capture screenshot (click window or drag region)'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>S</kbd>', 'Capture and pin immediately on release'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>⇧</kbd><kbd>A</kbd>', 'Delayed capture (3s default; press again to cancel)'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>R</kbd>', 'Start / stop screen recording'],
+            ['global', 'Global', '<kbd>⌥</kbd><kbd>P</kbd>', 'Pin current clipboard content'],
+            ['switcher', 'Switcher', 'Type', 'Hold <kbd>⌥</kbd> and type to search titles and app names (supports Pinyin, initials, multi-term)'],
+            ['switcher', 'Switcher', '<kbd>Space</kbd> / Double-tap <kbd>⌥</kbd><kbd>⇥</kbd>', 'Park the overlay so releasing <kbd>⌥</kbd> keeps it open; confirm with <kbd>↩</kbd>'],
+            ['switcher', 'Switcher', '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>', 'Navigate selection (<kbd>⌘</kbd><kbd>W</kbd> close window, <kbd>Esc</kbd> cancel)'],
+            ['switcher', 'Switcher', 'Hover 0.4s', 'Translucent in-place preview (0.2s for subsequent items; configurable)'],
+            ['clipboard', 'Clipboard', 'Type', 'Filter text, image, and file entries instantly'],
+            ['clipboard', 'Clipboard', '<kbd>↩</kbd> / <kbd>⇧</kbd><kbd>↩</kbd>', 'Paste entry / paste as plain text'],
+            ['clipboard', 'Clipboard', '<kbd>⌘</kbd><kbd>1</kbd>–<kbd>9</kbd>', 'Quick-paste first 9 items'],
+            ['clipboard', 'Clipboard', '<kbd>⌘</kbd><kbd>P</kbd> / <kbd>⌘</kbd><kbd>⌫</kbd>', 'Pin entry (never expires) / delete entry'],
+            ['capture', 'Capture', '<kbd>1</kbd>–<kbd>8</kbd>', 'Tools: 1 Rect, 2 Ellipse, 3 Arrow, 4 Pen, 5 Highlighter, 6 Redact, 7 Text, 8 Badge'],
+            ['capture', 'Capture', '<kbd>V</kbd> / hold <kbd>⌘</kbd>', 'Select tool to move, style, nudge with arrows, or <kbd>⌫</kbd> delete'],
+            ['capture', 'Capture', '<kbd>⌘</kbd><kbd>Z</kbd> / <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd>', 'Undo / redo annotation'],
+            ['capture', 'Capture', '<kbd>C</kbd>', 'Copy color under cursor before selection'],
+            ['capture', 'Capture', '<kbd>↩</kbd> / <kbd>⌘</kbd><kbd>S</kbd>', 'Copy to clipboard / save to file'],
+            ['capture', 'Capture', '<kbd>⌘</kbd><kbd>P</kbd> / <kbd>F3</kbd>', 'Pin screenshot on screen'],
+            ['capture', 'Capture', '<kbd>⌘</kbd><kbd>L</kbd>', 'Start scrolling capture (before annotating)'],
+            ['capture', 'Capture', '<kbd>⌘</kbd><kbd>R</kbd>', 'Record selected region (before annotating)'],
+            ['pin', 'Pins', 'Drag / Scroll', 'Move / zoom pinned image'],
+            ['pin', 'Pins', '<kbd>⌥</kbd> + Scroll', 'Adjust opacity'],
+            ['pin', 'Pins', '<kbd>Space</kbd> / Double-click · <kbd>Esc</kbd>', 'Annotate inline (<kbd>↩</kbd> keep) / close pin']
+          ]
+        }
+      };
+
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      let currentLang = params.get('lang') || localStorage.getItem('trio-docs-lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+      if (currentLang !== 'zh' && currentLang !== 'en') currentLang = 'zh';
+      let currentCat = 'all';
+
+      // Theme
+      const themeBtn = document.getElementById('themeBtn');
+      const themeLabel = document.getElementById('themeLabel');
+      const themeIcon = document.getElementById('themeIcon');
+      const storedTheme = localStorage.getItem('trio-docs-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        const dark = theme === 'dark';
+        themeIcon.innerHTML = dark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        themeLabel.textContent = dark ? I18N[currentLang].light : I18N[currentLang].dark;
+      }
+
+      // Shortcuts renderer & filter
+      const tbody = document.getElementById('shortcutBody');
+      const searchInput = document.getElementById('shortcutSearch');
+      function renderShortcuts() {
+        const dict = I18N[currentLang];
+        const q = searchInput.value.trim().toLowerCase();
+        const items = dict.shortcuts.filter(([cat, catLabel, keys, desc]) => {
+          if (currentCat !== 'all' && cat !== currentCat) return false;
+          if (!q) return true;
+          const raw = (catLabel + ' ' + keys + ' ' + desc).replace(/<[^>]*>/g, '').toLowerCase();
+          return raw.includes(q);
+        });
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty-row">${dict.emptyShortcuts}</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = items.map(([, catLabel, keys, desc]) =>
+          `<tr><td><span class="cat-chip">${catLabel}</span></td><td>${keys}</td><td>${desc}</td></tr>`
+        ).join('');
+      }
+
+      // Permission status
+      const permCards = document.querySelectorAll('.perm-card');
+      const permStatus = document.getElementById('permStatus');
+      let savedPerms = {};
+      try { savedPerms = JSON.parse(localStorage.getItem('trio-docs-perms') || '{}'); } catch {}
+
+      function updatePermStatus() {
+        let done = 0;
+        permCards.forEach((card) => {
+          const cb = card.querySelector('input');
+          card.classList.toggle('checked', cb.checked);
+          if (cb.checked) done += 1;
+        });
+        permStatus.textContent = I18N[currentLang].permCount(done, permCards.length);
+      }
+
+      // Language application
+      function applyLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('trio-docs-lang', lang);
+        root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        const dict = I18N[lang];
+        document.title = dict.title;
+        const hl = document.getElementById('homeLink'); if (hl) hl.href = './index.html?lang=' + lang;
+        const bh = document.getElementById('backHome'); if (bh) { bh.href = './index.html?lang=' + lang; bh.textContent = lang === 'zh' ? '← 返回首页' : '← Home'; }
+
+        document.querySelectorAll('.lang-switch button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.dataset.i18nPlaceholder;
+          if (dict[key] !== undefined) el.placeholder = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-code]').forEach((el) => {
+          const key = el.dataset.i18nCode;
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.getElementById('toolRow').innerHTML = dict.tools.map((label) => {
+          const idx = label.slice(0, 1);
+          const name = label.slice(2);
+          return `<span class="tool-chip"><kbd>${idx}</kbd> ${name}</span>`;
+        }).join('');
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+          if (!btn.classList.contains('copied')) btn.textContent = dict.copy;
+        });
+
+        applyTheme(root.dataset.theme || (prefersDark ? 'dark' : 'light'));
+        updatePermStatus();
+        renderShortcuts();
+      }
+
+      // Events
+      document.querySelectorAll('.lang-switch button').forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('trio-docs-theme', next);
+        applyTheme(next);
+      });
+
+      const tabButtons = document.querySelectorAll('.segmented button[data-tab]');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => {
+            p.classList.toggle('active', p.id === 'tab-' + target);
+          });
+        });
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.closest('.code-card').querySelector('pre').innerText.trim();
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(code);
+            ok = true;
+          } catch {
+            const area = document.createElement('textarea');
+            area.value = code;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            ok = document.execCommand('copy');
+            area.remove();
+          }
+          if (ok) {
+            btn.textContent = I18N[currentLang].copied;
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = I18N[currentLang].copy;
+              btn.classList.remove('copied');
+            }, 1500);
+          }
+        });
+      });
+
+      permCards.forEach((card) => {
+        const key = card.dataset.perm;
+        const cb = card.querySelector('input');
+        cb.checked = Boolean(savedPerms[key]);
+        cb.addEventListener('change', () => {
+          savedPerms[key] = cb.checked;
+          try { localStorage.setItem('trio-docs-perms', JSON.stringify(savedPerms)); } catch {}
+          updatePermStatus();
+        });
+      });
+
+      document.querySelectorAll('#shortcutPills .pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentCat = pill.dataset.cat;
+          document.querySelectorAll('#shortcutPills .pill').forEach((p) => p.classList.toggle('active', p === pill));
+          renderShortcuts();
+        });
+      });
+      searchInput.addEventListener('input', renderShortcuts);
+
+      // TOC Observer
+      const tocLinks = Array.from(document.querySelectorAll('#tocList a'));
+      const sections = tocLinks.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (!hit.length) return;
+          const id = '#' + hit[0].target.id;
+          tocLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === id));
+        }, { rootMargin: '-80px 0px -65% 0px', threshold: 0.01 });
+        sections.forEach((s) => obs.observe(s));
+      }
+
+      applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+      applyLang(currentLang);
+    })();
+  </script>
+</body>
+</html>
