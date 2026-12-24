@@ -478,6 +478,25 @@
       color: var(--text-secondary);
     }
 
+    .dl-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      margin: 0 0 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--surface-subtle);
+    }
+    .dl-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .dl-title { font-weight: 660; font-size: 14.5px; color: var(--text); }
+    .dl-meta { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); overflow-wrap: anywhere; }
+    .dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dl-actions .btn-primary { padding: 7px 14px; font-size: 13px; }
+    .dl-actions .btn-secondary { padding: 7px 12px; font-size: 12.5px; }
+
     /* Callouts */
     .callout {
       display: flex;
@@ -1125,13 +1144,16 @@
           <h1 data-i18n="hero.title">Trio 用户文档</h1>
           <p data-i18n="hero.lead">Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。</p>
           <div class="hero-actions">
-            <a class="btn-primary" href="#install">
-              <span data-i18n="hero.ctaInstall">安装指南</span>
-              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="hero.ctaDownload">下载 Trio 1.0</span>
             </a>
-            <a class="btn-secondary" href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">
-              <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span data-i18n="hero.ctaSource">查看源码</span>
+            <a class="btn-secondary" href="#install">
+              <span data-i18n="hero.ctaInstall">安装指南</span>
+            </a>
+            <a class="btn-secondary" href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>Releases</span>
             </a>
           </div>
           <div class="meta-strip">
@@ -1168,6 +1190,19 @@
 
         <!-- Prebuilt -->
         <div class="tab-panel active" id="tab-prebuilt">
+          <div class="dl-card">
+            <div class="dl-info">
+              <div class="dl-title" data-i18n="dl.title">Trio-1.0-universal.zip · 1.8 MB</div>
+              <div class="dl-meta">macOS 14.0+ · arm64 &amp; x86_64 · SHA-256: aba162db5c8f958b…b25f3cba</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="dl.btn">直接下载</span>
+              </a>
+              <a class="btn-secondary" href="https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            </div>
+          </div>
           <p class="section-lead" data-i18n-html="install.prebuiltLead">未经过 Apple 公证的自签名版本（<code class="inline">Trio Local Signing</code>）在下载后会被 macOS Gatekeeper 拦截。确认文件来源可信后，请按以下步骤安装：</p>
 
           <div class="steps">
@@ -1454,6 +1489,7 @@
       <footer>
         <span data-i18n="footer.note">依据 Trio 1.0 源码核对 · 支持离线查阅与打印导出 PDF</span>
         <div class="footer-links">
+          <a href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
           <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
           <a href="https://github.com/kzwrime/Trio/issues" target="_blank" rel="noopener noreferrer">Issues</a>
@@ -1483,7 +1519,10 @@
           'hero.eyebrow': 'macOS 原生菜单栏工具',
           'hero.title': 'Trio 用户文档',
           'hero.lead': 'Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。',
+          'hero.ctaDownload': '下载 Trio 1.0',
           'hero.ctaInstall': '安装指南',
+          'dl.title': 'Trio-1.0-universal.zip · 1.8 MB',
+          'dl.btn': '直接下载',
           'hero.ctaSource': '查看源码',
           'meta.arch': '通用二进制（arm64 & x86_64）',
           'meta.sandbox': '内核沙箱隔离',
@@ -1495,15 +1534,16 @@
           'install.prebuiltLead': '未经过 Apple 公证的自签名版本（<code class="inline">Trio Local Signing</code>）在下载后会被 macOS Gatekeeper 拦截。确认文件来源可信后，请按以下步骤安装：',
           'install.p1Title': '解压并安装至「应用程序」',
           'install.p1Desc': '建议使用 <code class="inline">ditto</code> 解压或拷贝，以完整保留代码签名与文件权限。若已存在旧版，请先退出进程。',
-          'install.p1Code': `<span class="c"># 若已存在旧版，先退出并移除</span>
+          'install.p1Code': `<span class="c"># 下载最新版本与校验文件（也可点击上方按钮手动下载）</span>
+<span class="k">cd</span> ~/Downloads
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt
+<span class="k">shasum</span> <span class="f">-a</span> 256 <span class="f">-c</span> SHA256SUMS.txt
+
+<span class="c"># 退出旧版并解压安装至 /Applications（保留签名与权限）</span>
 <span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
 <span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
-
-<span class="c"># 从 zip 解压安装（保留签名与权限）</span>
-<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> ~/Downloads/Trio.zip /Applications/
-
-<span class="c"># 若已解压为 Trio.app，改用：</span>
-<span class="c"># ditto ~/Downloads/Trio.app /Applications/Trio.app</span>`,
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.0-universal.zip /Applications/`,
           'install.p2Title': '移除隔离属性并启动',
           'install.p2Desc': '仅移除 <code class="inline">com.apple.quarantine</code> 扩展属性，不改动原有签名，便于同证书更新时沿用已授予的系统权限。',
           'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
@@ -1673,7 +1713,10 @@
           'hero.eyebrow': 'Native macOS Menu Bar Utility',
           'hero.title': 'Trio Documentation',
           'hero.lead': 'Trio integrates a window switcher, clipboard history, screenshot annotation and pinning, scrolling capture, and region recording. Built with Swift and AppKit with zero third-party dependencies, its main process disables networking and subprocess creation via kernel sandboxing.',
-          'hero.ctaInstall': 'Get Started',
+          'hero.ctaDownload': 'Download Trio 1.0',
+          'hero.ctaInstall': 'Install Guide',
+          'dl.title': 'Trio-1.0-universal.zip · 1.8 MB',
+          'dl.btn': 'Download',
           'hero.ctaSource': 'View Source',
           'meta.arch': 'Universal Binary (arm64 & x86_64)',
           'meta.sandbox': 'Kernel Sandboxed',
@@ -1685,15 +1728,16 @@
           'install.prebuiltLead': 'Self-signed builds (<code class="inline">Trio Local Signing</code>) are not notarized by Apple and are blocked by Gatekeeper after download. Once you trust the source, install as follows:',
           'install.p1Title': 'Extract and move to Applications',
           'install.p1Desc': 'Use <code class="inline">ditto</code> to preserve code signatures and permissions. Quit any existing Trio process first.',
-          'install.p1Code': `<span class="c"># Quit and remove any previous copy</span>
+          'install.p1Code': `<span class="c"># Download latest release and checksum (or use the button above)</span>
+<span class="k">cd</span> ~/Downloads
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt
+<span class="k">shasum</span> <span class="f">-a</span> 256 <span class="f">-c</span> SHA256SUMS.txt
+
+<span class="c"># Quit any previous copy and extract to /Applications</span>
 <span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
 <span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
-
-<span class="c"># Extract from zip archive (preserves signature)</span>
-<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> ~/Downloads/Trio.zip /Applications/
-
-<span class="c"># Or copy an already extracted Trio.app:</span>
-<span class="c"># ditto ~/Downloads/Trio.app /Applications/Trio.app</span>`,
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.0-universal.zip /Applications/`,
           'install.p2Title': 'Clear quarantine attribute and launch',
           'install.p2Desc': 'Removes only <code class="inline">com.apple.quarantine</code> while leaving the existing signature intact so granted permissions carry across updates signed by the same certificate.',
           'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app

@@ -9,6 +9,21 @@ Trio is a native macOS menu bar utility integrating a window switcher, clipboard
 - **Footprint**: approximately 4.7 MB, menu bar only (`LSUIElement`)
 - **Network Isolation**: kernel sandbox disables network access and subprocess creation in the main process
 
+## Download
+
+- **[Download Trio 1.0 (`Trio-1.0-universal.zip`, 1.8 MB)](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip)**
+- [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt) (`aba162db5c8f958b6451a2157450c23a6d5d104e37bc35acdb6c476bb25f3cba`)
+- [All Releases](https://github.com/kzwrime/Trio/releases/latest)
+
+Because this release is signed with a local self-signed certificate and is not notarized by Apple, clear the quarantine attribute before first launch:
+
+```zsh
+shasum -a 256 -c SHA256SUMS.txt
+ditto -x -k Trio-1.0-universal.zip /Applications/
+xattr -dr com.apple.quarantine /Applications/Trio.app
+open -a /Applications/Trio.app
+```
+
 ## Documentation
 
 Full user documentation — installation, Gatekeeper handling, system permissions, keyboard shortcuts, security boundaries, and uninstallation — is published in Chinese and English at:

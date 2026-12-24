@@ -9,6 +9,21 @@ Trio 是一款原生 macOS 菜单栏工具，集成窗口切换、剪贴板历�
 - **应用体积**：约 4.7 MB，仅驻留菜单栏（`LSUIElement`）
 - **网络隔离**：主进程通过内核沙箱禁止联网与创建子进程
 
+## 下载
+
+- **[下载 Trio 1.0（`Trio-1.0-universal.zip`，1.8 MB）](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip)**
+- [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt)（`aba162db5c8f958b6451a2157450c23a6d5d104e37bc35acdb6c476bb25f3cba`）
+- [发布页（Releases）](https://github.com/kzwrime/Trio/releases/latest)
+
+由于该版本使用本地自签名证书且未经 Apple 公证，首次启动前请校验哈希值并移除隔离属性：
+
+```zsh
+shasum -a 256 -c SHA256SUMS.txt
+ditto -x -k Trio-1.0-universal.zip /Applications/
+xattr -dr com.apple.quarantine /Applications/Trio.app
+open -a /Applications/Trio.app
+```
+
 ## 完整使用文档
 
 中英双语说明书（安装步骤、Gatekeeper 处理、系统权限、快捷键速查、安全边界与卸载方法）已部署至：
