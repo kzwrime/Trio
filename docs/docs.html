@@ -1144,9 +1144,9 @@
           <h1 data-i18n="hero.title">Trio 用户文档</h1>
           <p data-i18n="hero.lead">Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。</p>
           <div class="hero-actions">
-            <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip">
+            <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1-universal.zip">
               <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span data-i18n="hero.ctaDownload">下载 Trio 1.0</span>
+              <span data-i18n="hero.ctaDownload">下载 Trio 1.1</span>
             </a>
             <a class="btn-secondary" href="#install">
               <span data-i18n="hero.ctaInstall">安装指南</span>
@@ -1192,11 +1192,11 @@
         <div class="tab-panel active" id="tab-prebuilt">
           <div class="dl-card">
             <div class="dl-info">
-              <div class="dl-title" data-i18n="dl.title">Trio-1.0-universal.zip · 1.8 MB</div>
-              <div class="dl-meta">macOS 14.0+ · arm64 &amp; x86_64 · SHA-256: aba162db5c8f958b…b25f3cba</div>
+              <div class="dl-title" data-i18n="dl.title">Trio-1.1-universal.zip · 1.8 MB</div>
+              <div class="dl-meta">macOS 14.0+ · arm64 &amp; x86_64 · SHA-256: 7b24eb4564d1706d…de4b15c2</div>
             </div>
             <div class="dl-actions">
-              <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip">
+              <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1-universal.zip">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span data-i18n="dl.btn">直接下载</span>
               </a>
@@ -1487,7 +1487,7 @@
       </section>
 
       <footer>
-        <span data-i18n="footer.note">依据 Trio 1.0 源码核对 · 支持离线查阅与打印导出 PDF</span>
+        <span data-i18n="footer.note">依据 Trio 1.1 源码核对 · 支持离线查阅与打印导出 PDF</span>
         <div class="footer-links">
           <a href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
           <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1519,9 +1519,9 @@
           'hero.eyebrow': 'macOS 原生菜单栏工具',
           'hero.title': 'Trio 用户文档',
           'hero.lead': 'Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。',
-          'hero.ctaDownload': '下载 Trio 1.0',
+          'hero.ctaDownload': '下载 Trio 1.1',
           'hero.ctaInstall': '安装指南',
-          'dl.title': 'Trio-1.0-universal.zip · 1.8 MB',
+          'dl.title': 'Trio-1.1-universal.zip · 1.8 MB',
           'dl.btn': '直接下载',
           'hero.ctaSource': '查看源码',
           'meta.arch': '通用二进制（arm64 & x86_64）',
@@ -1536,14 +1536,14 @@
           'install.p1Desc': '建议使用 <code class="inline">ditto</code> 解压或拷贝，以完整保留代码签名与文件权限。若已存在旧版，请先退出进程。',
           'install.p1Code': `<span class="c"># 下载最新版本与校验文件（也可点击上方按钮手动下载）</span>
 <span class="k">cd</span> ~/Downloads
-<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1-universal.zip
 <span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt
 <span class="k">shasum</span> <span class="f">-a</span> 256 <span class="f">-c</span> SHA256SUMS.txt
 
 <span class="c"># 退出旧版并解压安装至 /Applications（保留签名与权限）</span>
 <span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
 <span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
-<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.0-universal.zip /Applications/`,
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.1-universal.zip /Applications/`,
           'install.p2Title': '移除隔离属性并启动',
           'install.p2Desc': '仅移除 <code class="inline">com.apple.quarantine</code> 扩展属性，不改动原有签名，便于同证书更新时沿用已授予的系统权限。',
           'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
@@ -1614,8 +1614,8 @@
 <li>Trio 写入剪贴板的内容限定本机，不经通用剪贴板同步。</li>`,
           'feat.aTitle': '截图、标注与打码',
           'feat.aList': `<li>箭头支持<strong>实心、线条、虚线、渐粗</strong>四种样式，两端箭头可独立开关。</li>
-<li>打码区分<strong>形状</strong>（笔绘 / 方形）与<strong>填充</strong>（油墨笔触 / 马赛克 / 实心）。</li>
-<li>油墨与马赛克仅从起点周边可见画面取色，不读取被遮挡区域的原始内容。</li>`,
+<li>打码区分<strong>形状</strong>（笔绘 / 方形）与<strong>填充</strong>（马赛克 / 实心）。</li>
+<li>马赛克仅从起点周边可见画面取色，不读取被遮挡区域的原始内容。</li>`,
           'feat.rTitle': '滚动长截图与录屏',
           'feat.rList': `<li><strong>长截图</strong>：选区后按 <kbd>⌘</kbd><kbd>L</kbd> 默认慢速自动滚动（需辅助功能）；滚轮随时接管，单击暂停/继续，手动滚动自动限速。</li>
 <li>悬浮输入框与顶栏仅保留一次；建议仅框选正文区域，避开静止侧栏与全区域动画。</li>
@@ -1664,7 +1664,7 @@
 <span class="k">tccutil</span> reset ScreenCapture local.trio.app 2>/dev/null || true`,
           'faq.q5': '关于私有接口与 Mac App Store',
           'faq.a5': '为精确识别窗口 ID、所属 Space 并直接切换至指定窗口，Trio 仅在 <code class="inline">Sources/CSystem</code> 中动态调用少量 macOS 私有窗口接口。因公开 API 无等价能力，应用无法上架 Mac App Store，且在 macOS 大版本升级后可能需要适配。',
-          'footer.note': '依据 Trio 1.0 源码核对 · 支持离线查阅与打印导出 PDF',
+          'footer.note': '依据 Trio 1.1 源码核对 · 支持离线查阅与打印导出 PDF',
           shortcuts: [
             ['global', '全局', '<kbd>⌥</kbd><kbd>⇥</kbd>', '切换窗口（加 <kbd>⇧</kbd> 反向切换）'],
             ['global', '全局', '<kbd>⌥</kbd><kbd>`</kbd>', '仅切换当前应用的窗口'],
@@ -1692,7 +1692,8 @@
             ['capture', '截图与标注', '<kbd>⌘</kbd><kbd>R</kbd>', '录制当前选区（需在标注前使用）'],
             ['pin', '贴图', '拖动 / 滚轮', '移动位置 / 缩放贴图'],
             ['pin', '贴图', '<kbd>⌥</kbd> + 滚轮', '调节透明度'],
-            ['pin', '贴图', '<kbd>Space</kbd> / 双击 · <kbd>Esc</kbd>', '进入标注（<kbd>↩</kbd> 保留改动）/ 关闭贴图']
+            ['pin', '贴图', '右键 / <kbd>Space</kbd>', '显示或隐藏工具栏、切换标注工具（<kbd>↩</kbd> 保留改动）'],
+            ['pin', '贴图', '双击 / <kbd>Esc</kbd>', '关闭贴图']
           ]
         },
         en: {
@@ -1713,9 +1714,9 @@
           'hero.eyebrow': 'Native macOS Menu Bar Utility',
           'hero.title': 'Trio Documentation',
           'hero.lead': 'Trio integrates a window switcher, clipboard history, screenshot annotation and pinning, scrolling capture, and region recording. Built with Swift and AppKit with zero third-party dependencies, its main process disables networking and subprocess creation via kernel sandboxing.',
-          'hero.ctaDownload': 'Download Trio 1.0',
+          'hero.ctaDownload': 'Download Trio 1.1',
           'hero.ctaInstall': 'Install Guide',
-          'dl.title': 'Trio-1.0-universal.zip · 1.8 MB',
+          'dl.title': 'Trio-1.1-universal.zip · 1.8 MB',
           'dl.btn': 'Download',
           'hero.ctaSource': 'View Source',
           'meta.arch': 'Universal Binary (arm64 & x86_64)',
@@ -1730,14 +1731,14 @@
           'install.p1Desc': 'Use <code class="inline">ditto</code> to preserve code signatures and permissions. Quit any existing Trio process first.',
           'install.p1Code': `<span class="c"># Download latest release and checksum (or use the button above)</span>
 <span class="k">cd</span> ~/Downloads
-<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip
+<span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1-universal.zip
 <span class="k">curl</span> <span class="f">-fLO</span> https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt
 <span class="k">shasum</span> <span class="f">-a</span> 256 <span class="f">-c</span> SHA256SUMS.txt
 
 <span class="c"># Quit any previous copy and extract to /Applications</span>
 <span class="k">pkill</span> <span class="f">-x</span> Trio 2>/dev/null || true
 <span class="k">rm</span> <span class="f">-rf</span> /Applications/Trio.app
-<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.0-universal.zip /Applications/`,
+<span class="k">ditto</span> <span class="f">-x</span> <span class="f">-k</span> Trio-1.1-universal.zip /Applications/`,
           'install.p2Title': 'Clear quarantine attribute and launch',
           'install.p2Desc': 'Removes only <code class="inline">com.apple.quarantine</code> while leaving the existing signature intact so granted permissions carry across updates signed by the same certificate.',
           'install.p2Code': `<span class="k">xattr</span> <span class="f">-dr</span> com.apple.quarantine /Applications/Trio.app
@@ -1808,8 +1809,8 @@
 <li>Clipboard writes from Trio are marked local-only and excluded from Universal Clipboard sync.</li>`,
           'feat.aTitle': 'Capture, Annotation & Redaction',
           'feat.aList': `<li>Four arrow styles (<strong>filled, open, dashed, tapered</strong>) with independent start/end heads.</li>
-<li>Redaction separates <strong>shape</strong> (brush / rectangle) from <strong>fill</strong> (ink / mosaic / solid).</li>
-<li>Ink and mosaic sample only visible pixels around the starting region; covered pixels are never read.</li>`,
+<li>Redaction separates <strong>shape</strong> (brush / rectangle) from <strong>fill</strong> (mosaic / solid).</li>
+<li>Mosaic samples only visible pixels around the starting region; covered pixels are never read.</li>`,
           'feat.rTitle': 'Scrolling Capture & Recording',
           'feat.rList': `<li><strong>Scrolling Capture</strong>: press <kbd>⌘</kbd><kbd>L</kbd> after selecting an area (requires Accessibility). Scroll manually anytime to take over; click to pause/resume.</li>
 <li>Sticky headers/inputs are deduplicated; select the scrolling body region to avoid static sidebars or full-frame animations.</li>
@@ -1858,7 +1859,7 @@
 <span class="k">tccutil</span> reset ScreenCapture local.trio.app 2>/dev/null || true`,
           'faq.q5': 'Private APIs and Mac App Store availability',
           'faq.a5': 'To resolve window IDs, Spaces, and direct window focus, Trio dynamically looks up a minimal set of private macOS window interfaces inside <code class="inline">Sources/CSystem</code>. Because equivalent public APIs do not exist, Trio cannot be distributed on the Mac App Store and may require adaptation after major macOS releases.',
-          'footer.note': 'Verified against Trio 1.0 source · Offline-ready & print-to-PDF friendly',
+          'footer.note': 'Verified against Trio 1.1 source · Offline-ready & print-to-PDF friendly',
           shortcuts: [
             ['global', 'Global', '<kbd>⌥</kbd><kbd>⇥</kbd>', 'Switch windows (add <kbd>⇧</kbd> to reverse)'],
             ['global', 'Global', '<kbd>⌥</kbd><kbd>`</kbd>', 'Switch windows of the active app'],
@@ -1886,7 +1887,8 @@
             ['capture', 'Capture', '<kbd>⌘</kbd><kbd>R</kbd>', 'Record selected region (before annotating)'],
             ['pin', 'Pins', 'Drag / Scroll', 'Move / zoom pinned image'],
             ['pin', 'Pins', '<kbd>⌥</kbd> + Scroll', 'Adjust opacity'],
-            ['pin', 'Pins', '<kbd>Space</kbd> / Double-click · <kbd>Esc</kbd>', 'Annotate inline (<kbd>↩</kbd> keep) / close pin']
+            ['pin', 'Pins', 'Right-click / <kbd>Space</kbd>', 'Show or hide toolbar and pick annotation tools (<kbd>↩</kbd> keep)'],
+            ['pin', 'Pins', 'Double-click / <kbd>Esc</kbd>', 'Close pin']
           ]
         }
       };

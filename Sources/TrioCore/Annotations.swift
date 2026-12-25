@@ -39,7 +39,7 @@ public struct Redaction: Equatable {
         case rectangle(CGRect)
     }
 
-    public enum Fill: String, CaseIterable, Codable { case ink, mosaic, solid }
+    public enum Fill: String, CaseIterable, Codable { case mosaic, solid }
 
     public var area: Area
     public var fill: Fill
@@ -143,14 +143,14 @@ public struct Annotation: Equatable {
         }
     }
 
-    /// Whether a redaction could paint over this point, including the ragged ends of ink.
+    /// Whether a redaction could paint over this point.
     func mayCover(_ point: CGPoint, margin: CGFloat) -> Bool {
         guard case .redaction(let redaction) = shape else { return false }
         switch redaction.area {
-        case .rectangle(let rect): return rect.insetBy(dx: -margin - 20, dy: -margin - 4).contains(point)
+        case .rectangle(let rect): return rect.insetBy(dx: -margin - 2, dy: -margin - 2).contains(point)
         case .stroke(let points):
-            let brush = Self.redactionWidth(for: width)
-            return bounds.insetBy(dx: -margin - brush, dy: -margin - brush).contains(point) && Self.distance(from: point, to: points) <= brush * 0.95 + margin
+            let reach = Self.redactionWidth(for: width) / 2 + 2
+            return bounds.insetBy(dx: -margin - 2, dy: -margin - 2).contains(point) && Self.distance(from: point, to: points) <= reach + margin
         }
     }
 

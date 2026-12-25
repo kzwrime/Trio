@@ -306,6 +306,80 @@ private func textEntry(_ text: String, at date: Date = Date()) -> ClipboardEntry
         #expect(red == (try output(CGColor(srgbRed: 0.9, green: 0.85, blue: 0.7, alpha: 1))))
     }
 
+    @Test func committedMosaicPaletteIsNotAlteredByLaterRedactions() throws {
+        let size = CGSize(width: 300, height: 200)
+        let context = CGContext(data: nil, width: 300, height: 200, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        context.setFillColor(CGColor(srgbRed: 0.95, green: 0.95, blue: 0.95, alpha: 1))
+        context.fill(CGRect(origin: .zero, size: size))
+        context.setFillColor(CGColor(srgbRed: 0.1, green: 0.65, blue: 0.25, alpha: 1))
+        context.fill(CGRect(x: 120, y: 60, width: 80, height: 80))
+        let image = try #require(context.makeImage())
+
+        let first = Annotation(shape: .redaction(Redaction(area: .stroke([CGPoint(x: 90, y: 100), CGPoint(x: 110, y: 100)]), fill: .mosaic, palette: [], seed: 11)), color: .palette[0], width: 4)
+        let committed = PaletteSampler.resolve([first], in: image, pointSize: size, crop: CGRect(origin: .zero, size: size))[0]
+        let second = Annotation(shape: .redaction(Redaction(area: .rectangle(CGRect(x: 115, y: 55, width: 90, height: 90)), fill: .mosaic, palette: [], seed: 22)), color: .palette[0], width: 4)
+        let afterSecond = PaletteSampler.resolve([committed, second], in: image, pointSize: size, crop: CGRect(origin: .zero, size: size))
+        #expect(afterSecond[0] == committed)
+    }
+
+    @Test func mosaicTilesStayFixedAsStrokeAndRectangleGrow() throws {
+        let size = CGSize(width: 240, height: 180)
+        let image = solid(width: 240, height: 180, level: 1)
+        let palette = [AnnotationColor(0.2, 0.4, 0.7), AnnotationColor(0.7, 0.3, 0.2), AnnotationColor(0.85, 0.85, 0.9)]
+
+        let shortStroke = Annotation(shape: .redaction(Redaction(area: .stroke([CGPoint(x: 80, y: 90), CGPoint(x: 150, y: 90)]), fill: .mosaic, palette: palette, seed: 42)), color: .palette[0], width: 4)
+        let bentStroke = Annotation(shape: .redaction(Redaction(area: .stroke([CGPoint(x: 80, y: 90), CGPoint(x: 150, y: 90), CGPoint(x: 150, y: 30), CGPoint(x: 30, y: 30)]), fill: .mosaic, palette: palette, seed: 42)), color: .palette[0], width: 4)
+        let shortOut = try #require(AnnotationRenderer.flatten(image, pointSize: size, crop: CGRect(origin: .zero, size: size), annotations: [shortStroke]))
+        let bentOut = try #require(AnnotationRenderer.flatten(image, pointSize: size, crop: CGRect(origin: .zero, size: size), annotations: [bentStroke]))
+        var strokeColors = Set<[UInt8]>()
+        for x in 85..<135 {
+            for y in 85..<95 {
+                let sample = pixel(shortOut, x, y)
+                strokeColors.insert(sample)
+                #expect(sample == pixel(bentOut, x, y))
+            }
+        }
+        #expect(strokeColors.count > 1)
+
+        let smallRect = Annotation(shape: .redaction(Redaction(area: .rectangle(CGRect(x: 80, y: 80, width: 60, height: 40)), fill: .mosaic, palette: palette, seed: 99)), color: .palette[0], width: 4)
+        let largerRect = Annotation(shape: .redaction(Redaction(area: .rectangle(CGRect(x: 40, y: 40, width: 140, height: 100)), fill: .mosaic, palette: palette, seed: 99)), color: .palette[0], width: 4)
+        let smallOut = try #require(AnnotationRenderer.flatten(image, pointSize: size, crop: CGRect(origin: .zero, size: size), annotations: [smallRect]))
+        let largerOut = try #require(AnnotationRenderer.flatten(image, pointSize: size, crop: CGRect(origin: .zero, size: size), annotations: [largerRect]))
+        var rectColors = Set<[UInt8]>()
+        for x in 85..<135 {
+            for y in 65..<95 {
+                let sample = pixel(smallOut, x, y)
+                rectColors.insert(sample)
+                #expect(sample == pixel(largerOut, x, y))
+            }
+        }
+        #expect(rectColors.count > 1)
+    }
+
+    @Test func toolbarStaysOnSameSideWhenOptionsExpand() {
+        let bounds = CGRect(x: 0, y: 0, width: 1_440, height: 900)
+        let collapsed = CGSize(width: 520, height: 40)
+        let expanded = CGSize(width: 520, height: 72)
+
+        let tightBottom = CGRect(x: 300, y: 60, width: 600, height: 400)
+        let oneRow = Geometry.toolbarFrame(size: collapsed, expandedHeight: expanded.height, around: tightBottom, in: bounds)
+        let twoRows = Geometry.toolbarFrame(size: expanded, expandedHeight: expanded.height, around: tightBottom, in: bounds)
+        #expect(oneRow.minY >= tightBottom.maxY && twoRows.minY >= tightBottom.maxY)
+        #expect(oneRow.minY == twoRows.minY)
+
+        let spacious = CGRect(x: 300, y: 200, width: 600, height: 400)
+        let belowOne = Geometry.toolbarFrame(size: collapsed, expandedHeight: expanded.height, around: spacious, in: bounds)
+        let belowTwo = Geometry.toolbarFrame(size: expanded, expandedHeight: expanded.height, around: spacious, in: bounds)
+        #expect(belowOne.maxY <= spacious.minY && belowTwo.maxY <= spacious.minY)
+        #expect(belowOne.maxY == belowTwo.maxY)
+
+        let fullHeight = CGRect(x: 300, y: 20, width: 600, height: 860)
+        let insideOne = Geometry.toolbarFrame(size: collapsed, expandedHeight: expanded.height, around: fullHeight, in: bounds)
+        let insideTwo = Geometry.toolbarFrame(size: expanded, expandedHeight: expanded.height, around: fullHeight, in: bounds)
+        #expect(insideOne.maxY == insideTwo.maxY)
+        #expect(insideTwo.minY >= bounds.minY + 4 && insideTwo.maxY <= bounds.maxY - 4)
+    }
+
     @Test func redactionStaysAlignedOnVeryTallImages() throws {
         let image = solid(width: 231, height: 4_000, level: 1)
         let size = CGSize(width: 50, height: 864)

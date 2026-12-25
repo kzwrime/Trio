@@ -54,7 +54,12 @@ private final class PinView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeKeyAndOrderFront(nil)
         canvas?.deselect()
-        if event.clickCount == 2, canvas == nil { onClose?() } else { window?.performDrag(with: event) }
+        if event.clickCount == 2, canvas == nil {
+            onClose?()
+        } else {
+            window?.performDrag(with: event)
+            placeToolbar()
+        }
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -77,6 +82,14 @@ private final class PinView: NSView {
         let old = window.frame
         let relative = CGPoint(x: (anchor.x - old.minX) / old.width, y: (anchor.y - old.minY) / old.height)
         window.setFrame(CGRect(x: anchor.x - relative.x * size.width, y: anchor.y - relative.y * size.height, width: size.width, height: size.height), display: true)
+        syncCanvasGeometry()
+        placeToolbar()
+    }
+
+    private func syncCanvasGeometry() {
+        guard let canvas else { return }
+        canvas.frame = bounds
+        canvas.bounds = CGRect(origin: .zero, size: naturalSize)
     }
 
     override func keyDown(with event: NSEvent) {
@@ -85,7 +98,7 @@ private final class PinView: NSView {
         case kVK_ANSI_V: if canvas != nil { toolbar?.select(nil) }
         case kVK_Escape: if canvas != nil { stepBack() } else { onClose?() }
         case kVK_Space: if canvas == nil { annotate() }
-        case kVK_Return: if canvas != nil { finishAnnotating(keep: true) }
+        case kVK_Return, kVK_ANSI_KeypadEnter: if canvas != nil { finishAnnotating(keep: true) }
         default:
             guard canvas != nil, let number = event.charactersIgnoringModifiers.flatMap(Int.init), let tool = AnnotationTool(rawValue: number - 1) else { return }
             toolbar?.toggle(tool)
@@ -106,33 +119,84 @@ private final class PinView: NSView {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
-        guard canvas == nil else { return nil }
         let menu = NSMenu()
-        func add(_ title: String, _ action: Selector, _ key: String = "", _ modifiers: NSEvent.ModifierFlags = .command) {
+        func add(_ title: String, _ action: Selector, symbol: String? = nil, key: String = "", modifiers: NSEvent.ModifierFlags = .command) {
             let item = menu.addItem(withTitle: title, action: action, keyEquivalent: key)
             item.keyEquivalentModifierMask = modifiers
             item.target = self
+            if let symbol { item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
         }
-        add("标记", #selector(annotate), " ", [])
-        add("拷贝", #selector(copyImage), "c")
-        add("保存…", #selector(saveImage), "s")
+        if let canvas {
+            if canvas.hasEdits {
+                add("完成并隐藏工具栏", #selector(commitToolbar), symbol: "checkmark", key: "\r", modifiers: [])
+                add("放弃标注", #selector(discardToolbar), symbol: "xmark", key: "", modifiers: [])
+            } else {
+                add("隐藏工具栏", #selector(hideToolbar), symbol: "eye.slash", key: "", modifiers: [])
+            }
+        } else {
+            add("显示工具栏", #selector(annotate), symbol: "square.and.pencil", key: " ", modifiers: [])
+        }
+        let toolsItem = menu.addItem(withTitle: "标注工具", action: nil, keyEquivalent: "")
+        toolsItem.image = NSImage(systemSymbolName: "paintbrush", accessibilityDescription: nil)
+        toolsItem.submenu = toolsMenu()
         menu.addItem(.separator())
-        add("实际大小", #selector(actualSize), "0")
-        add("鼠标穿透", #selector(ignoreMouse))
+        add("拷贝", #selector(copyImage), symbol: "doc.on.doc", key: "c")
+        add("保存…", #selector(saveImage), symbol: "square.and.arrow.down", key: "s")
         menu.addItem(.separator())
-        add("关闭", #selector(close), "w")
+        add("实际大小", #selector(actualSize), symbol: "1.magnifyingglass", key: "0")
+        add("鼠标穿透", #selector(ignoreMouse), symbol: "cursorarrow.motionlines")
+        menu.addItem(.separator())
+        add("关闭", #selector(close), symbol: "xmark", key: "w")
         return menu
     }
 
+    private func toolsMenu() -> NSMenu {
+        let submenu = NSMenu()
+        let pointer = submenu.addItem(withTitle: "选择和移动", action: #selector(selectToolItem(_:)), keyEquivalent: "v")
+        pointer.keyEquivalentModifierMask = []
+        pointer.target = self
+        pointer.tag = -1
+        pointer.image = NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: nil)
+        if let canvas, canvas.tool == nil { pointer.state = .on }
+        submenu.addItem(.separator())
+        for tool in AnnotationTool.allCases {
+            let item = submenu.addItem(withTitle: tool.title, action: #selector(selectToolItem(_:)), keyEquivalent: "\(tool.rawValue + 1)")
+            item.keyEquivalentModifierMask = []
+            item.target = self
+            item.tag = tool.rawValue
+            item.image = NSImage(systemSymbolName: tool.symbol, accessibilityDescription: nil)
+            if canvas?.tool == tool { item.state = .on }
+        }
+        return submenu
+    }
+
+    private func currentImage() -> CGImage? {
+        guard let canvas else { return image }
+        return canvas.flattened(crop: CGRect(origin: .zero, size: naturalSize))
+    }
+
     @objc private func copyImage() { if bakeIfNeeded() { ImageExport.copy(image, scale: imageScale) } }
-    @objc private func saveImage() { if bakeIfNeeded() { ImageExport.save(image, scale: imageScale) } }
+    @objc private func saveImage() {
+        guard let exported = currentImage() else { return NSSound.beep() }
+        ImageExport.save(exported, scale: imageScale) { [weak self] succeeded in
+            if succeeded, self?.canvas != nil { self?.finishAnnotating(keep: true) }
+        }
+    }
     @objc private func close() { onClose?() }
-    @objc private func ignoreMouse() { window?.ignoresMouseEvents = true; onIgnoreMouse?() }
+    @objc private func ignoreMouse() {
+        guard bakeIfNeeded() else { return }
+        window?.ignoresMouseEvents = true
+        onIgnoreMouse?()
+    }
     @objc private func actualSize() {
         guard let window else { return }
         window.alphaValue = 1
         setZoom(1, around: CGPoint(x: window.frame.midX, y: window.frame.midY))
     }
+    @objc private func commitToolbar() { finishAnnotating(keep: true) }
+    @objc private func hideToolbar() { finishAnnotating(keep: false) }
+    @objc private func discardToolbar() { discardAnnotations() }
+    @objc private func selectToolItem(_ item: NSMenuItem) { openToolbar(selecting: AnnotationTool(rawValue: item.tag)) }
 
     private func bakeIfNeeded() -> Bool { canvas == nil || finishAnnotating(keep: true) }
 
@@ -142,9 +206,9 @@ private final class PinView: NSView {
     }
 
     private func discardAnnotations() {
-        if canvas?.document.isEmpty == false {
+        if canvas?.hasEdits == true {
             let alert = NSAlert()
-            alert.messageText = "放弃这次标记？"
+            alert.messageText = "放弃这次标注？"
             alert.informativeText = "打码和标注都会移除，露出原图。"
             alert.addButton(withTitle: "继续编辑")
             alert.addButton(withTitle: "放弃").hasDestructiveAction = true
@@ -154,36 +218,63 @@ private final class PinView: NSView {
         finishAnnotating(keep: false)
     }
 
-    @objc func annotate() {
-        guard canvas == nil, let window else { return }
+    @objc func annotate() { openToolbar(selecting: .rectangle) }
+
+    private func openToolbar(selecting initialTool: AnnotationTool?) {
+        guard let window else { return }
+        if let canvas, let toolbar {
+            toolbar.select(initialTool)
+            placeToolbar()
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(self)
+            window.invalidateCursorRects(for: canvas)
+            return
+        }
         let canvas = AnnotationCanvas(image: image, pointSize: naturalSize)
-        canvas.frame = bounds
-        canvas.bounds = CGRect(origin: .zero, size: naturalSize)
         addSubview(canvas)
         let toolbar = AnnotationToolbar(canvas: canvas, actions: [
-            .init(symbol: "xmark", title: "放弃标记（esc）") { [weak self] in self?.discardAnnotations() },
+            .init(symbol: "xmark", title: "放弃标注（esc）") { [weak self] in self?.discardAnnotations() },
+            .init(symbol: "square.and.arrow.down", title: "保存（⌘S）") { [weak self] in self?.saveImage() },
+            .init(symbol: "doc.on.doc", title: "拷贝（⌘C）") { [weak self] in self?.copyImage() },
             .init(symbol: "checkmark", title: "完成（↩）", tint: .controlAccentColor) { [weak self] in self?.finishAnnotating(keep: true) },
         ])
         let panel = OverlayPanel(level: .floating)
         panel.contentView = Appearance.surface(containing: toolbar, cornerRadius: 16)
         panel.becomesKeyOnlyIfNeeded = true
+        panel.onKeyDown = { [weak self] event in
+            self?.keyDown(with: event)
+            return true
+        }
+        panel.onKeyEquivalent = { [weak self] event in
+            self?.performKeyEquivalent(with: event) ?? false
+        }
         toolbar.onLayoutChange = { [weak self] in self?.placeToolbar() }
         self.canvas = canvas
         self.toolbar = toolbar
         toolbarPanel = panel
-        toolbar.toggle(.rectangle)
+        syncCanvasGeometry()
+        toolbar.select(initialTool)
+        placeToolbar()
         window.addChildWindow(panel, ordered: .above)
-        window.makeKey()
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(self)
+        window.invalidateCursorRects(for: canvas)
     }
 
     private func placeToolbar() {
         guard let window, let toolbar, let toolbarPanel else { return }
         let size = toolbar.preferredSize
         let visible = (window.screen ?? .underMouse).visibleFrame
-        var origin = CGPoint(x: window.frame.midX - size.width / 2, y: window.frame.minY - size.height - 10)
-        if origin.y < visible.minY { origin.y = min(window.frame.maxY + 10, visible.maxY - size.height) }
-        origin.x = min(max(origin.x, visible.minX + 4), visible.maxX - size.width - 4)
-        toolbarPanel.setFrame(CGRect(origin: origin, size: size), display: true)
+        toolbarPanel.setFrame(
+            Geometry.toolbarFrame(
+                size: size,
+                expandedHeight: toolbar.expandedHeight,
+                around: window.frame,
+                in: visible,
+                alignment: .centered
+            ),
+            display: true
+        )
         toolbar.frame = CGRect(origin: .zero, size: size)
     }
 
@@ -207,6 +298,7 @@ private final class PinView: NSView {
         toolbar = nil
         toolbarPanel = nil
         window?.makeFirstResponder(self)
+        window?.invalidateCursorRects(for: self)
         return true
     }
 }

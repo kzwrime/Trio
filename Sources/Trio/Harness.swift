@@ -723,7 +723,7 @@ final class Harness: NSObject, NSApplicationDelegate {
             drag([CGPoint(x: left, y: 350), CGPoint(x: left + 100, y: 360), CGPoint(x: left + 280, y: 380)], in: overlay)
         }
         canvas.setRedactionArea(.brush)
-        canvas.setRedactionFill(.ink)
+        canvas.setRedactionFill(.mosaic)
         await snapshot("redaction")
         write(["PASS redaction toolbar shown"])
     }
@@ -803,7 +803,7 @@ final class Harness: NSObject, NSApplicationDelegate {
         ]
         var active = ""
         canvas(in: overlay)?.setRedactionArea(.brush)
-        canvas(in: overlay)?.setRedactionFill(.ink)
+        canvas(in: overlay)?.setRedactionFill(.mosaic)
         for (tool, code, points) in strokes {
             if tool != active { key(tool, code: code, in: overlay) }
             active = tool
@@ -856,13 +856,42 @@ final class Harness: NSObject, NSApplicationDelegate {
         check("pin created at selection size", pins.count == 1 && panels(.floating).first?.frame.size == CGSize(width: 700, height: 440))
         await snapshot("pin")
         if let pin = panels(.floating).first {
-            key(" ", code: 49, in: pin)
+            let rightClick = NSEvent.mouseEvent(with: .rightMouseDown, location: CGPoint(x: 40, y: 40), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: pin.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+            let closedMenu = pin.contentView?.menu(for: rightClick)
+            let closedTools = closedMenu?.item(withTitle: "标注工具")?.submenu
+            check("pin right-click menu offers toolbar and tools", closedMenu?.item(withTitle: "显示工具栏") != nil && closedTools?.item(withTitle: "选择和移动") != nil && closedTools?.item(withTitle: "箭头") != nil)
+            if let closedTools, let pointerIndex = closedTools.items.firstIndex(where: { $0.title == "选择和移动" }) {
+                closedTools.performActionForItem(at: pointerIndex)
+            }
+            let pointerToolbar = panels(.floating).first { $0 !== pin }
+            check("picking pointer from right-click opens sized toolbar", panels(.floating).count == 2 && (pointerToolbar?.frame.width ?? 0) > 300 && canvas(in: pin)?.tool == nil)
+            let activeMenu = pin.contentView?.menu(for: rightClick)
+            let activeTools = activeMenu?.item(withTitle: "标注工具")?.submenu
+            check("right-click works while annotating and marks active tool", activeMenu?.item(withTitle: "隐藏工具栏") != nil && activeTools?.item(withTitle: "选择和移动")?.state == .on)
+            if let activeTools, let arrowIndex = activeTools.items.firstIndex(where: { $0.title == "箭头" }) {
+                activeTools.performActionForItem(at: arrowIndex)
+            }
+            check("right-click switches tool in place", panels(.floating).count == 2 && canvas(in: pin)?.tool == .arrow)
+            drag([CGPoint(x: 60, y: 60), CGPoint(x: 160, y: 120)], in: pin)
+            let dirtyMenu = pin.contentView?.menu(for: rightClick)
+            check("right-click offers commit and discard once annotated", dirtyMenu?.item(withTitle: "完成并隐藏工具栏") != nil && dirtyMenu?.item(withTitle: "放弃标注") != nil)
+            if let dirtyMenu, let commitIndex = dirtyMenu.items.firstIndex(where: { $0.title == "完成并隐藏工具栏" }) {
+                dirtyMenu.performActionForItem(at: commitIndex)
+            }
+            check("right-click commit closes toolbar and keeps pin", pins.count == 1 && panels(.floating).count == 1)
+            if let reopenedMenu = pin.contentView?.menu(for: rightClick), let showIndex = reopenedMenu.items.firstIndex(where: { $0.title == "显示工具栏" }) {
+                reopenedMenu.performActionForItem(at: showIndex)
+            }
+            check("right-click can reopen toolbar after committing", panels(.floating).count == 2 && canvas(in: pin)?.tool == .rectangle)
             await snapshot("pin-annotating")
-            check("pin toolbar opens", panels(.floating).count == 2)
             key("\u{1B}", code: 53, in: pin)
             check("first escape only leaves the tool", pins.count == 1 && panels(.floating).count == 2)
             key("\u{1B}", code: 53, in: pin)
             check("next escape leaves annotation", pins.count == 1 && panels(.floating).count == 1)
+            key(" ", code: 49, in: pin)
+            check("pin toolbar opens", panels(.floating).count == 2)
+            key("\u{1B}", code: 53, in: pin)
+            key("\u{1B}", code: 53, in: pin)
             key("\u{1B}", code: 53, in: pin)
             check("last escape closes pin", pins.count == 0)
         }
@@ -870,6 +899,13 @@ final class Harness: NSObject, NSApplicationDelegate {
         if let overlay = panels(.screenSaver).first {
             drag([CGPoint(x: 300, y: 300), CGPoint(x: 500, y: 400), CGPoint(x: 600, y: 500)], in: overlay)
             check("capture-and-pin pins on release", panels(.screenSaver).isEmpty && pins.count == 1)
+            if let pin = panels(.floating).first {
+                let rightClick = NSEvent.mouseEvent(with: .rightMouseDown, location: CGPoint(x: 40, y: 40), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: pin.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+                if let menu = pin.contentView?.menu(for: rightClick), let showIndex = menu.items.firstIndex(where: { $0.title == "显示工具栏" }) {
+                    menu.performActionForItem(at: showIndex)
+                }
+                check("capture-and-pin pin can open toolbar from right-click", panels(.floating).count == 2)
+            }
         }
         write(lines)
     }
@@ -912,7 +948,7 @@ final class Harness: NSObject, NSApplicationDelegate {
         let windows = fixtureWindows(40)
         let shot = fixtureCapture()
         let annotations = (0..<20).map { Annotation(shape: .rectangle(CGRect(x: $0 * 10, y: $0 * 10, width: 200, height: 100)), color: .palette[0], width: 4) }
-            + [Annotation(shape: .redaction(Redaction(area: .rectangle(CGRect(x: 100, y: 100, width: 400, height: 300)), fill: .ink, palette: PaletteSampler.fallback, seed: 1)), color: .palette[0], width: 4)]
+            + [Annotation(shape: .redaction(Redaction(area: .rectangle(CGRect(x: 100, y: 100, width: 400, height: 300)), fill: .mosaic, palette: PaletteSampler.fallback, seed: 1)), color: .palette[0], width: 4)]
         var stitcher = ScrollStitcher(shot.image)
         let next = shot.image.cropping(to: CGRect(x: 0, y: 60, width: shot.image.width, height: shot.image.height - 60)).flatMap { crop -> CGImage? in
             let context = CGContext(data: nil, width: shot.image.width, height: shot.image.height, bitsPerComponent: 8, bytesPerRow: 0, space: shot.image.colorSpace!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)

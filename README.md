@@ -11,15 +11,15 @@ Trio is a native macOS menu bar utility integrating a window switcher, clipboard
 
 ## Download
 
-- **[Download Trio 1.0 (`Trio-1.0-universal.zip`, 1.8 MB)](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.0-universal.zip)**
-- [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt) (`aba162db5c8f958b6451a2157450c23a6d5d104e37bc35acdb6c476bb25f3cba`)
+- **[Download Trio 1.1 (`Trio-1.1-universal.zip`, 1.8 MB)](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1-universal.zip)**
+- [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt) (`7b24eb4564d1706d722baca57fb2910665d6b676d42d2126b207dda5de4b15c2`)
 - [All Releases](https://github.com/kzwrime/Trio/releases/latest)
 
 Because this release is signed with a local self-signed certificate and is not notarized by Apple, clear the quarantine attribute before first launch:
 
 ```zsh
 shasum -a 256 -c SHA256SUMS.txt
-ditto -x -k Trio-1.0-universal.zip /Applications/
+ditto -x -k Trio-1.1-universal.zip /Applications/
 xattr -dr com.apple.quarantine /Applications/Trio.app
 open -a /Applications/Trio.app
 ```

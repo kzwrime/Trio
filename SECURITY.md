@@ -9,7 +9,7 @@
 - **Local-Only Clipboard Writes**: Items written by Trio are marked `currentHostOnly` and do not sync over Universal Clipboard.
 - **Encrypted Pinned Vault**: When persistence for pinned items is enabled, data is stored at `~/Library/Application Support/Trio/pins.sealed` using AES-256-GCM with the key stored in the macOS Keychain (`local.trio.app.pins`), POSIX permissions `0700`/`0600`, and excluded from backup.
 - **Minimal Input Monitoring**: Trio uses system global hotkey APIs during normal operation. Key interception is active only while the window switcher overlay is open and does not record keystrokes.
-- **Redaction Isolation**: Ink and mosaic redaction modes sample exclusively from visible pixels surrounding the starting region; obscured pixels are not read into the rendered result (verified by unit tests).
+- **Redaction Isolation**: Mosaic redaction samples exclusively from visible pixels surrounding the starting region; obscured pixels are not read into the rendered result (verified by unit tests).
 
 ### 简体中文
 - **内核沙箱**：启动时调用 `sandbox_init`（`Sources/CSystem/CSystem.c`），强制执行 `(deny network*)`、`(deny process-exec*)` 与 `(deny process-fork)`；隔离失败则停止记录剪贴板。
@@ -18,7 +18,7 @@
 - **本机写入限制**：Trio 写入系统剪贴板的内容限定本机（`currentHostOnly`），不经通用剪贴板同步。
 - **固定条目加密**：开启固定条目落盘后，使用 AES-256-GCM 加密写入 `~/Library/Application Support/Trio/pins.sealed`（目录 `0700`、文件 `0600`，排除备份），密钥保存在系统钥匙串（`local.trio.app.pins`）。
 - **最小化按键拦截**：日常仅使用系统热键接口；仅在窗口切换器打开期间拦截按键用于搜索与选择，不记录输入内容。
-- **打码像素隔离**：油墨与马赛克填充仅从起点周边可见画面取色，不读取被遮挡区域的原始内容（已由单元测试逐字节验证）。
+- **打码像素隔离**：马赛克填充仅从起点周边可见画面取色，不读取被遮挡区域的原始内容（已由单元测试逐字节验证）。
 
 ## Known Limitations / 已知边界
 

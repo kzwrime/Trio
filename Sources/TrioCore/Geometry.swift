@@ -40,6 +40,8 @@ public enum ResizeHandle: CaseIterable {
 }
 
 public enum Geometry {
+    public enum HorizontalAlignment { case trailing, centered }
+
     /// Below the region when there is room, otherwise above it, otherwise at the bottom of the screen.
     public static func panelFrame(size: CGSize, around region: CGRect, in visible: CGRect) -> CGRect {
         var origin = CGPoint(x: region.midX - size.width / 2, y: region.minY - size.height - 12)
@@ -47,6 +49,34 @@ public enum Geometry {
         if origin.y + size.height > visible.maxY { origin.y = visible.minY + 12 }
         origin.x = min(max(origin.x, visible.minX + 4), visible.maxX - size.width - 4)
         return CGRect(origin: origin, size: size)
+    }
+
+    /// Keeps a two-row toolbar on the same side of `region` as its options row opens and closes.
+    public static func toolbarFrame(
+        size: CGSize,
+        expandedHeight: CGFloat,
+        around region: CGRect,
+        in bounds: CGRect,
+        alignment: HorizontalAlignment = .trailing,
+        gap: CGFloat = 10,
+        margin: CGFloat = 4
+    ) -> CGRect {
+        let reserved = max(size.height, expandedHeight)
+        let minY = bounds.minY + margin
+        let maxY = bounds.maxY - margin
+        let originY: CGFloat
+        if region.minY - reserved - gap >= minY {
+            originY = region.minY - size.height - gap
+        } else if region.maxY + gap + reserved <= maxY {
+            originY = region.maxY + gap
+        } else {
+            let top = min(max(region.minY + gap + reserved, minY + reserved), maxY)
+            originY = top - size.height
+        }
+        let rawX = alignment == .trailing ? region.maxX - size.width : region.midX - size.width / 2
+        let maxX = max(bounds.minX + margin, bounds.maxX - size.width - margin)
+        let originX = min(max(rawX, bounds.minX + margin), maxX)
+        return CGRect(origin: CGPoint(x: originX, y: originY), size: size)
     }
 
     public static func rect(from start: CGPoint, to end: CGPoint, square: Bool = false) -> CGRect {

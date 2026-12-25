@@ -42,7 +42,6 @@ enum RedactionArea: String, CaseIterable {
 extension Redaction.Fill {
     var symbol: String {
         switch self {
-        case .ink: "drop.fill"
         case .mosaic: "square.grid.3x3.fill"
         case .solid: "square.fill"
         }
@@ -50,7 +49,6 @@ extension Redaction.Fill {
 
     var title: String {
         switch self {
-        case .ink: "油墨笔触"
         case .mosaic: "马赛克"
         case .solid: "实心"
         }
@@ -145,7 +143,7 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
     private(set) var redactionArea = UserDefaults.standard.string(forKey: "redactionArea").flatMap(RedactionArea.init) ?? .brush {
         didSet { UserDefaults.standard.set(redactionArea.rawValue, forKey: "redactionArea") }
     }
-    private(set) var redactionFill = UserDefaults.standard.string(forKey: "redactionFill").flatMap(Redaction.Fill.init) ?? .ink {
+    private(set) var redactionFill = UserDefaults.standard.string(forKey: "redactionFill").flatMap(Redaction.Fill.init) ?? .mosaic {
         didSet { UserDefaults.standard.set(redactionFill.rawValue, forKey: "redactionFill") }
     }
     private var rendered: CGImage?
@@ -183,6 +181,7 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
     }
 
     var selectedAnnotation: Annotation? { selected.map { document.annotations[$0] } }
+    var hasEdits: Bool { !document.isEmpty || editor?.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false }
     func hasAnnotation(at point: CGPoint) -> Bool { document.index(at: point) != nil }
 
     func deselect() {
@@ -239,6 +238,9 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
             guard case .redaction(var redaction) = $0.shape else { return }
             redaction.fill = fill
             $0.shape = .redaction(redaction)
+            if fill != .solid, redaction.palette.isEmpty {
+                $0 = resolvePalette(for: $0, excluding: document.annotations)
+            }
         }
     }
 
@@ -297,7 +299,7 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
             if rendered == nil { rendered = renderCommitted(matching: context) }
             if let rendered { context.draw(rendered, in: bounds) } else { AnnotationRenderer.draw(resolved(annotations), in: context) }
         }
-        if let draft { AnnotationRenderer.draw(resolved([preview(of: draft)]), in: context) }
+        if let draft { AnnotationRenderer.draw([resolvePalette(for: draft, excluding: document.annotations)], in: context) }
         guard let selected else { return }
         let outline = NSBezierPath(roundedRect: annotations[selected].bounds.insetBy(dx: -4, dy: -4), xRadius: 4, yRadius: 4)
         outline.lineWidth = 1.5
@@ -312,13 +314,9 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
         PaletteSampler.resolve(annotations, in: image, pointSize: pointSize, crop: bounds)
     }
 
-    /// Very long ink strokes are shown plain until the mouse is released, so that drawing never lags.
-    private func preview(of draft: Annotation) -> Annotation {
-        guard case .redaction(var redaction) = draft.shape, redaction.fill == .ink, case .stroke(let points) = redaction.area, points.count > 500 else { return draft }
-        redaction.fill = .mosaic
-        var copy = draft
-        copy.shape = .redaction(redaction)
-        return copy
+    private func resolvePalette(for annotation: Annotation, excluding existing: [Annotation]) -> Annotation {
+        guard case .redaction(let redaction) = annotation.shape, redaction.fill != .solid, redaction.palette.isEmpty else { return annotation }
+        return resolved(existing + [annotation]).last ?? annotation
     }
 
     /// Finished annotations are drawn once, so dragging a new one stays fast however many there are.
@@ -336,6 +334,11 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
         rendered = nil
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        if newSize != frame.size { rendered = nil }
+        super.setFrameSize(newSize)
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -416,7 +419,9 @@ final class AnnotationCanvas: NSView, NSTextFieldDelegate {
     private func commitDraft() {
         guard let finished = draft else { return }
         draft = nil
-        document.add(finished)
+        if finished.isMeaningful {
+            document.add(resolvePalette(for: finished, excluding: document.annotations))
+        }
         changed()
     }
 
@@ -570,6 +575,9 @@ final class AnnotationToolbar: NSView {
     private var layoutState: [Bool] = []
     var onLayoutChange: (() -> Void)?
     var preferredSize: NSSize { stack.fittingSize }
+    var expandedHeight: CGFloat {
+        max(preferredSize.height, stack.edgeInsets.top + stack.edgeInsets.bottom + ToolbarButton.side * 2 + stack.spacing)
+    }
 
     init(canvas: AnnotationCanvas, actions: [Action]) {
         self.canvas = canvas

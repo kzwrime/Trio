@@ -350,11 +350,13 @@ private final class CaptureOverlayView: NSView {
         toolbarSurface.isHidden = !isSettled
         guard isSettled else { return }
         let size = toolbar.preferredSize
-        var origin = CGPoint(x: rect.maxX - size.width, y: rect.minY - size.height - 10)
-        if origin.y < 4 { origin.y = rect.maxY + 10 }
-        if origin.y + size.height > bounds.maxY - 4 { origin.y = rect.minY + 10 }
-        origin.x = min(max(origin.x, 4), bounds.maxX - size.width - 4)
-        toolbarSurface.frame = CGRect(origin: origin, size: size)
+        toolbarSurface.frame = Geometry.toolbarFrame(
+            size: size,
+            expandedHeight: toolbar.expandedHeight,
+            around: rect,
+            in: bounds,
+            alignment: .trailing
+        )
         toolbar.frame = CGRect(origin: .zero, size: size)
     }
 }
