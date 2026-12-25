@@ -1009,6 +1009,154 @@
 
     .footer-links a:hover { color: var(--ink); }
 
+    /* ---------------- Band 0: Product Film Showcase ---------------- */
+    .band-film {
+      background:
+        radial-gradient(960px 540px at 50% 42%, rgba(41, 151, 255, 0.16), transparent 72%),
+        #05060a;
+      color: var(--ink-light);
+      padding: 88px 24px 72px;
+    }
+
+    .film-stage {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 26px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #08090f;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(41, 151, 255, 0.10) inset;
+      aspect-ratio: 16 / 9;
+    }
+
+    .film-stage video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #08090f;
+    }
+
+    .film-play-overlay {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: radial-gradient(circle at center, rgba(6, 10, 18, 0.24), rgba(6, 10, 18, 0.44));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .film-play-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .film-play-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 18, 28, 0.62);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      transition: transform 0.22s var(--ease-apple), background 0.22s ease;
+    }
+
+    .film-play-overlay:hover .film-play-btn {
+      transform: scale(1.07);
+      background: rgba(0, 113, 227, 0.88);
+    }
+
+    .film-play-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: currentColor;
+      stroke: none;
+      margin-left: 3px;
+    }
+
+    .film-play-caption {
+      font-size: 13px;
+      font-weight: 560;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.94);
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .film-chapters {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 960px;
+    }
+
+    .film-chip {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-light-secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 520;
+      padding: 7px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .film-chip:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .film-chip.active {
+      background: rgba(41, 151, 255, 0.22);
+      border-color: rgba(41, 151, 255, 0.62);
+      color: #ffffff;
+    }
+
+    .film-chip .t {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--blue-soft);
+    }
+
+    @media (max-width: 640px) {
+      .film-stage { border-radius: 14px; margin-top: 26px; }
+      .film-play-btn { width: 56px; height: 56px; }
+      .film-play-btn svg { width: 20px; height: 20px; }
+      .film-chip { font-size: 12px; padding: 6px 11px; }
+    }
+
     /* ---------------- Responsive ---------------- */
     @media (max-width: 820px) {
       .nav-links { display: none; }
@@ -1044,6 +1192,7 @@
         <span>Trio</span>
       </a>
       <div class="nav-links">
+        <a href="#film" data-i18n="nav.film">功能演示</a>
         <a href="#switcher" data-i18n="nav.switcher">窗口切换</a>
         <a href="#clipboard" data-i18n="nav.clipboard">剪贴板</a>
         <a href="#capture" data-i18n="nav.capture">截图与标注</a>
@@ -1080,6 +1229,10 @@
           <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span data-i18n="hero.ctaDl">下载 Trio 1.1</span>
         </a>
+        <a class="btn-link" href="#film">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="hero.ctaFilm">观看演示</span>
+        </a>
         <a class="btn-link doc-link" href="./docs.html">
           <span data-i18n="hero.ctaDocs">阅读文档</span>
           <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1099,9 +1252,44 @@
         <span data-i18n="hero.metaSandbox">禁止联网</span>
       </div>
     </div>
-    <a href="#switcher" class="scroll-cue" aria-label="Scroll down">
+    <a href="#film" class="scroll-cue" aria-label="Scroll down">
       <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </a>
+  </section>
+
+  <!-- Band 0: Product Film Showcase -->
+  <section class="band band-dark band-film" id="film">
+    <div class="container">
+      <div class="eyebrow reveal" data-i18n="film.eyebrow">功能演示</div>
+      <h2 class="display-title reveal delay-1" data-i18n="film.title">一分钟，看懂 Trio。</h2>
+      <p class="display-sub reveal delay-2" data-i18n="film.sub">窗口双样式切换与原位预览、剪贴板历史、截图标注打码、滚动长截图与区域录屏，一气呵成。</p>
+
+      <div class="film-stage reveal delay-2">
+        <video
+          id="demoVideo"
+          playsinline
+          preload="metadata"
+          poster="./assets/trio-demo-poster.jpg"
+        >
+          <source src="./assets/trio-demo.mp4" type="video/mp4" />
+        </video>
+        <button class="film-play-overlay" id="filmPlayOverlay" type="button" aria-label="Play product tour video">
+          <span class="film-play-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polygon points="7 5 20 12 7 19 7 5"/></svg>
+          </span>
+          <span class="film-play-caption" data-i18n="film.play">点击播放 · 00:59 · 1.8 MB</span>
+        </button>
+      </div>
+
+      <div class="film-chapters reveal delay-3" role="group" aria-label="Video chapters">
+        <button class="film-chip" type="button" data-seek="2.4"><span class="t">00:02</span><span data-i18n="film.c1">双样式窗口切换与搜索</span></button>
+        <button class="film-chip" type="button" data-seek="11.4"><span class="t">00:11</span><span data-i18n="film.c2">可调时间原位预览</span></button>
+        <button class="film-chip" type="button" data-seek="21.8"><span class="t">00:22</span><span data-i18n="film.c3">剪贴板历史</span></button>
+        <button class="film-chip" type="button" data-seek="29.4"><span class="t">00:29</span><span data-i18n="film.c4">截图与标注贴图</span></button>
+        <button class="film-chip" type="button" data-seek="40.6"><span class="t">00:41</span><span data-i18n="film.c5">滚动长截图</span></button>
+        <button class="film-chip" type="button" data-seek="48.9"><span class="t">00:49</span><span data-i18n="film.c6">区域录屏</span></button>
+      </div>
+    </div>
   </section>
 
   <!-- Band 1: Window Switcher -->
@@ -1345,6 +1533,7 @@
       const I18N = {
         zh: {
           title: 'Trio — macOS 原生菜单栏工具',
+          'nav.film': '功能演示',
           'nav.switcher': '窗口切换',
           'nav.clipboard': '剪贴板',
           'nav.capture': '截图与标注',
@@ -1356,10 +1545,21 @@
           'hero.t2': '原生至简。',
           'hero.sub': '窗口切换、剪贴板历史、截图贴图标注与录屏。以 Swift 与 AppKit 打造，轻量、离线、内核隔离。',
           'hero.ctaDl': '下载 Trio 1.1',
+          'hero.ctaFilm': '观看演示',
           'hero.ctaDocs': '阅读文档',
           'hero.ctaRel': '校验与发布说明',
           'hero.ctaGh': 'GitHub 源码',
           'hero.metaSandbox': '禁止联网',
+          'film.eyebrow': '功能演示',
+          'film.title': '一分钟，看懂 Trio。',
+          'film.sub': '窗口双样式切换与原位预览、剪贴板历史、截图标注打码、滚动长截图与区域录屏，一气呵成。',
+          'film.play': '点击播放 · 00:59 · 1.8 MB',
+          'film.c1': '双样式窗口切换与搜索',
+          'film.c2': '可调时间原位预览',
+          'film.c3': '剪贴板历史',
+          'film.c4': '截图与标注贴图',
+          'film.c5': '滚动长截图',
+          'film.c6': '区域录屏',
           's1.eyebrow': '窗口切换',
           's1.title': '瞬息直达，心手相随。',
           's1.sub': '按住 ⌥ 直接键入标题或拼音首字母，多关键词即搜即得；悬停即可原位半透明预览。',
@@ -1408,6 +1608,7 @@
         },
         en: {
           title: 'Trio — Three Essentials. Quietly Native.',
+          'nav.film': 'Demo',
           'nav.switcher': 'Switcher',
           'nav.clipboard': 'Clipboard',
           'nav.capture': 'Capture',
@@ -1419,10 +1620,21 @@
           'hero.t2': 'Quietly native.',
           'hero.sub': 'Window switching, clipboard history, screenshot annotation, and recording. Built with Swift and AppKit — light, offline, and kernel-sandboxed.',
           'hero.ctaDl': 'Download Trio 1.1',
+          'hero.ctaFilm': 'Watch Demo',
           'hero.ctaDocs': 'Read Docs',
           'hero.ctaRel': 'Release Notes',
           'hero.ctaGh': 'View Source',
           'hero.metaSandbox': 'Zero network access',
+          'film.eyebrow': 'Product Tour',
+          'film.title': 'One minute with Trio.',
+          'film.sub': 'Dual-style window switching with adjustable live peek, clipboard history, annotation & mosaic, scrolling capture, and region recording.',
+          'film.play': 'Play Tour · 00:59 · 1.8 MB',
+          'film.c1': 'Dual-Style Switcher & Search',
+          'film.c2': 'Adjustable Live Peek',
+          'film.c3': 'Clipboard History',
+          'film.c4': 'Capture, Tools & Pin',
+          'film.c5': 'Scrolling Capture',
+          'film.c6': 'Region Recording',
           's1.eyebrow': 'Window Switcher',
           's1.title': 'Every window, instantly within reach.',
           's1.sub': 'Hold ⌥ and type titles, Pinyin, or initials to narrow instantaneously. Hover to peek in place without switching.',
@@ -1542,6 +1754,49 @@
 
       applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
       applyLang(lang);
+
+      // Product tour video overlay & chapter seek
+      const video = document.getElementById('demoVideo');
+      const playOverlay = document.getElementById('filmPlayOverlay');
+      const chips = Array.from(document.querySelectorAll('.film-chip'));
+      if (video && playOverlay) {
+        playOverlay.addEventListener('click', () => {
+          video.controls = true;
+          playOverlay.classList.add('hidden');
+          video.play().catch(() => {});
+        });
+        video.addEventListener('play', () => {
+          video.controls = true;
+          playOverlay.classList.add('hidden');
+        });
+        video.addEventListener('ended', () => {
+          video.controls = false;
+          playOverlay.classList.remove('hidden');
+          chips.forEach((c) => c.classList.remove('active'));
+        });
+        chips.forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const target = parseFloat(chip.dataset.seek || '0');
+            video.controls = true;
+            playOverlay.classList.add('hidden');
+            const startAt = () => {
+              video.currentTime = target;
+              video.play().catch(() => {});
+            };
+            if (video.readyState >= 1) startAt();
+            else video.addEventListener('loadedmetadata', startAt, { once: true });
+          });
+        });
+        video.addEventListener('timeupdate', () => {
+          const now = video.currentTime;
+          let activeIndex = -1;
+          chips.forEach((chip, idx) => {
+            const t = parseFloat(chip.dataset.seek || '0');
+            if (now >= t - 0.15) activeIndex = idx;
+          });
+          chips.forEach((chip, idx) => chip.classList.toggle('active', idx === activeIndex));
+        });
+      }
     })();
   </script>
 </body>
