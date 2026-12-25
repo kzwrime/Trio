@@ -1012,10 +1012,12 @@
     /* ---------------- Band 0: Product Film Showcase ---------------- */
     .band-film {
       background:
-        radial-gradient(960px 540px at 50% 42%, rgba(41, 151, 255, 0.16), transparent 72%),
-        #05060a;
-      color: var(--ink-light);
+        radial-gradient(960px 540px at 50% 38%, rgba(0, 113, 227, 0.08), transparent 72%),
+        var(--bg-soft);
+      color: var(--ink);
       padding: 88px 24px 72px;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
     }
 
     .film-stage {
@@ -1025,11 +1027,11 @@
       margin-top: 26px;
       border-radius: 22px;
       overflow: hidden;
-      background: #08090f;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #f5f8fd;
+      border: 1px solid rgba(0, 0, 0, 0.08);
       box-shadow:
-        0 32px 84px rgba(0, 0, 0, 0.58),
-        0 0 0 1px rgba(41, 151, 255, 0.10) inset;
+        0 24px 64px rgba(15, 23, 42, 0.12),
+        0 4px 16px rgba(15, 23, 42, 0.05);
       aspect-ratio: 16 / 9;
     }
 
@@ -1038,21 +1040,21 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      background: #08090f;
+      background: #f5f8fd;
     }
 
     .film-play-overlay {
       position: absolute;
       inset: 0;
       border: 0;
-      padding: 0;
+      padding: 0 0 42px;
       margin: 0;
-      background: radial-gradient(circle at center, rgba(6, 10, 18, 0.24), rgba(6, 10, 18, 0.44));
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.02) 44%, transparent 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
+      justify-content: flex-end;
+      gap: 12px;
       cursor: pointer;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
@@ -1064,24 +1066,24 @@
     }
 
     .film-play-btn {
-      width: 72px;
-      height: 72px;
+      width: 62px;
+      height: 62px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(14, 18, 28, 0.62);
+      background: rgba(0, 113, 227, 0.92);
       backdrop-filter: saturate(180%) blur(18px);
       -webkit-backdrop-filter: saturate(180%) blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.50);
       color: #ffffff;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 12px 30px rgba(0, 113, 227, 0.34);
       transition: transform 0.22s var(--ease-apple), background 0.22s ease;
     }
 
     .film-play-overlay:hover .film-play-btn {
       transform: scale(1.07);
-      background: rgba(0, 113, 227, 0.88);
+      background: rgba(0, 113, 227, 0.94);
     }
 
     .film-play-btn svg {
@@ -1096,11 +1098,11 @@
       font-size: 13px;
       font-weight: 560;
       letter-spacing: 0.01em;
-      color: rgba(255, 255, 255, 0.94);
+      color: #ffffff;
       padding: 5px 14px;
       border-radius: 999px;
-      background: rgba(10, 12, 18, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(29, 29, 31, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -1111,14 +1113,14 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      max-width: 960px;
+      max-width: 720px;
     }
 
     .film-chip {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--ink-light-secondary);
+      border: 1px solid var(--border-light);
+      background: var(--bg-white);
+      color: var(--ink-secondary);
       font: inherit;
       font-size: 12.5px;
       font-weight: 520;
@@ -1128,20 +1130,21 @@
       align-items: center;
       gap: 7px;
       cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
     }
 
     .film-chip:hover {
-      background: rgba(255, 255, 255, 0.11);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.24);
+      background: var(--bg-white);
+      color: var(--ink);
+      border-color: rgba(0, 113, 227, 0.35);
       transform: translateY(-1px);
     }
 
     .film-chip.active {
-      background: rgba(41, 151, 255, 0.22);
-      border-color: rgba(41, 151, 255, 0.62);
-      color: #ffffff;
+      background: rgba(0, 113, 227, 0.14);
+      border-color: rgba(0, 113, 227, 0.45);
+      color: var(--blue-soft);
     }
 
     .film-chip .t {
@@ -1258,11 +1261,11 @@
   </section>
 
   <!-- Band 0: Product Film Showcase -->
-  <section class="band band-dark band-film" id="film">
+  <section class="band band-film" id="film">
     <div class="container">
       <div class="eyebrow reveal" data-i18n="film.eyebrow">功能演示</div>
-      <h2 class="display-title reveal delay-1" data-i18n="film.title">一分钟，看懂 Trio。</h2>
-      <p class="display-sub reveal delay-2" data-i18n="film.sub">窗口双样式切换与原位预览、剪贴板历史、截图标注打码、滚动长截图与区域录屏，一气呵成。</p>
+      <h2 class="display-title reveal delay-1" data-i18n="film.title">一眼看懂 Trio。</h2>
+      <p class="display-sub reveal delay-2" data-i18n="film.sub">剪贴板历史、窗口双样式切换与原位预览、截图标注与贴图拖拽、滚动长截图与区域录屏，一气呵成。</p>
 
       <div class="film-stage reveal delay-2">
         <video
@@ -1277,17 +1280,17 @@
           <span class="film-play-btn" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="7 5 20 12 7 19 7 5"/></svg>
           </span>
-          <span class="film-play-caption" data-i18n="film.play">点击播放 · 00:59 · 1.8 MB</span>
+          <span class="film-play-caption" data-i18n="film.play">点击播放 · 01:23 · 7.7 MB</span>
         </button>
       </div>
 
       <div class="film-chapters reveal delay-3" role="group" aria-label="Video chapters">
-        <button class="film-chip" type="button" data-seek="2.4"><span class="t">00:02</span><span data-i18n="film.c1">双样式窗口切换与搜索</span></button>
-        <button class="film-chip" type="button" data-seek="11.4"><span class="t">00:11</span><span data-i18n="film.c2">可调时间原位预览</span></button>
-        <button class="film-chip" type="button" data-seek="21.8"><span class="t">00:22</span><span data-i18n="film.c3">剪贴板历史</span></button>
-        <button class="film-chip" type="button" data-seek="29.4"><span class="t">00:29</span><span data-i18n="film.c4">截图与标注贴图</span></button>
-        <button class="film-chip" type="button" data-seek="40.6"><span class="t">00:41</span><span data-i18n="film.c5">滚动长截图</span></button>
-        <button class="film-chip" type="button" data-seek="48.9"><span class="t">00:49</span><span data-i18n="film.c6">区域录屏</span></button>
+        <button class="film-chip" type="button" data-seek="3.0"><span class="t">00:03</span><span data-i18n="film.c1">剪贴板历史与搜索粘贴</span></button>
+        <button class="film-chip" type="button" data-seek="19.6"><span class="t">00:20</span><span data-i18n="film.c2">双样式窗口切换与搜索</span></button>
+        <button class="film-chip" type="button" data-seek="33.0"><span class="t">00:33</span><span data-i18n="film.c3">可调时间原位预览</span></button>
+        <button class="film-chip" type="button" data-seek="46.7"><span class="t">00:47</span><span data-i18n="film.c4">截图标注与贴图拖拽</span></button>
+        <button class="film-chip" type="button" data-seek="63.8"><span class="t">01:04</span><span data-i18n="film.c5">滚动长截图</span></button>
+        <button class="film-chip" type="button" data-seek="73.0"><span class="t">01:13</span><span data-i18n="film.c6">区域录屏</span></button>
       </div>
     </div>
   </section>
@@ -1551,13 +1554,13 @@
           'hero.ctaGh': 'GitHub 源码',
           'hero.metaSandbox': '禁止联网',
           'film.eyebrow': '功能演示',
-          'film.title': '一分钟，看懂 Trio。',
-          'film.sub': '窗口双样式切换与原位预览、剪贴板历史、截图标注打码、滚动长截图与区域录屏，一气呵成。',
-          'film.play': '点击播放 · 00:59 · 1.8 MB',
-          'film.c1': '双样式窗口切换与搜索',
-          'film.c2': '可调时间原位预览',
-          'film.c3': '剪贴板历史',
-          'film.c4': '截图与标注贴图',
+          'film.title': '一眼看懂 Trio。',
+          'film.sub': '剪贴板历史、窗口双样式切换与原位预览、截图标注与贴图拖拽、滚动长截图与区域录屏，一气呵成。',
+          'film.play': '点击播放 · 01:23 · 7.7 MB',
+          'film.c1': '剪贴板历史与搜索粘贴',
+          'film.c2': '双样式窗口切换与搜索',
+          'film.c3': '可调时间原位预览',
+          'film.c4': '截图标注与贴图拖拽',
           'film.c5': '滚动长截图',
           'film.c6': '区域录屏',
           's1.eyebrow': '窗口切换',
@@ -1626,13 +1629,13 @@
           'hero.ctaGh': 'View Source',
           'hero.metaSandbox': 'Zero network access',
           'film.eyebrow': 'Product Tour',
-          'film.title': 'One minute with Trio.',
-          'film.sub': 'Dual-style window switching with adjustable live peek, clipboard history, annotation & mosaic, scrolling capture, and region recording.',
-          'film.play': 'Play Tour · 00:59 · 1.8 MB',
-          'film.c1': 'Dual-Style Switcher & Search',
-          'film.c2': 'Adjustable Live Peek',
-          'film.c3': 'Clipboard History',
-          'film.c4': 'Capture, Tools & Pin',
+          'film.title': 'See Trio in action.',
+          'film.sub': 'Clipboard history, dual-style window switching with adjustable live peek, capture tools & draggable pins, scrolling capture, and region recording.',
+          'film.play': 'Play Tour · 01:23 · 7.7 MB',
+          'film.c1': 'Clipboard History & Paste',
+          'film.c2': 'Dual-Style Switcher & Search',
+          'film.c3': 'Adjustable Live Peek',
+          'film.c4': 'Capture, Tools & Pin Drag',
           'film.c5': 'Scrolling Capture',
           'film.c6': 'Region Recording',
           's1.eyebrow': 'Window Switcher',
