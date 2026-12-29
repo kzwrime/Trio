@@ -1,6 +1,6 @@
 # Trio
 
-[简体中文](README.zh-CN.md) · [Documentation Website](https://kzwrime.github.io/Trio/) · [Security Policy](SECURITY.md)
+[简体中文](README.zh-CN.md) · [Documentation Website](https://kzwrime.github.io/Trio/) · [Changelog](https://kzwrime.github.io/Trio/changelog.html) · [Security Policy](SECURITY.md)
 
 Trio is a native macOS menu bar utility integrating a window switcher, clipboard history, screenshot capture and annotation, scrolling capture, and region screen recording. Built with Swift and AppKit with zero third-party dependencies.
 
@@ -13,6 +13,7 @@ Trio is a native macOS menu bar utility integrating a window switcher, clipboard
 
 - **[Download Trio 1.1.1 (`Trio-1.1.1-universal.zip`, 1.8 MB)](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1.1-universal.zip)**
 - [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt) (`6e19737237a97520a479f563872d72734b181ab2d706b8eb3afb94b3f895b2b0`)
+- [Changelog](CHANGELOG.md) ([Online](https://kzwrime.github.io/Trio/changelog.html))
 - [All Releases](https://github.com/kzwrime/Trio/releases/latest)
 
 Because this release is signed with a local self-signed certificate and is not notarized by Apple, clear the quarantine attribute before first launch:

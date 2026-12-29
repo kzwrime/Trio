@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trio — 更新日志</title>
+  <meta name="description" content="Release history, bug fixes, improvements, and verified SHA-256 checksums for Trio — the native macOS menu bar utility." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Trio — Changelog" />
+  <meta property="og:description" content="Full release history, fixes, improvements, direct universal downloads, and SHA-256 checksums for Trio." />
+  <meta property="og:url" content="https://kzwrime.github.io/Trio/changelog.html" />
+  <meta property="og:image" content="https://kzwrime.github.io/Trio/assets/trio-icon.png" />
+  <link rel="canonical" href="https://kzwrime.github.io/Trio/changelog.html" />
+  <link rel="icon" type="image/png" href="./assets/trio-icon.png" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --border: rgba(15, 23, 42, 0.085);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1668e8;
+      --accent-hover: #1256c2;
+      --accent-soft: rgba(22, 104, 232, 0.085);
+      --accent-border: rgba(22, 104, 232, 0.22);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.085);
+      --success-border: rgba(21, 128, 61, 0.22);
+      --fix: #c2410c;
+      --fix-soft: rgba(194, 65, 12, 0.085);
+      --fix-border: rgba(194, 65, 12, 0.22);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.08);
+      --warn-border: rgba(180, 83, 9, 0.22);
+      --kbd-bg: #f1f5f9;
+      --kbd-border: rgba(15, 23, 42, 0.16);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.035);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b101b;
+      --surface: #111827;
+      --surface-subtle: #161f31;
+      --surface-glass: rgba(17, 24, 39, 0.82);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #5298ff;
+      --accent-hover: #70abff;
+      --accent-soft: rgba(82, 152, 255, 0.14);
+      --accent-border: rgba(82, 152, 255, 0.28);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.12);
+      --success-border: rgba(74, 222, 128, 0.26);
+      --fix: #fb923c;
+      --fix-soft: rgba(251, 146, 60, 0.13);
+      --fix-border: rgba(251, 146, 60, 0.28);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.11);
+      --warn-border: rgba(251, 191, 36, 0.26);
+      --kbd-bg: #1e293b;
+      --kbd-border: rgba(148, 163, 184, 0.28);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 380px at 80% -120px, rgba(22, 104, 232, 0.09), transparent 68%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Icons */
+    .ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      font-weight: 680;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 2px 5px rgba(22, 104, 232, 0.24));
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-switch button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .lang-switch button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none !important;
+      transition: border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Layout */
+    .shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 24px 68px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      overflow-x: clip;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .toc-list a:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toc-list a.dimmed {
+      opacity: 0.48;
+    }
+
+    .toc-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .toc-list a.active .toc-date {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .sidebar-meta {
+      margin-top: 12px;
+      padding: 11px 10px 2px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-meta span {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-meta strong {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Main */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 34px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      filter: drop-shadow(0 12px 22px rgba(22, 104, 232, 0.24));
+    }
+
+    .hero-eyebrow {
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 720;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14.6px;
+      max-width: 620px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      text-decoration: none !important;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.4px;
+      font-weight: 560;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-count {
+      font-size: 12.4px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Release Sections */
+    .release-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .release-card.is-hidden {
+      display: none;
+    }
+
+    .release-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .release-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .release-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .release-card h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .tag-chip {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      font-weight: 650;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+
+    .latest-badge {
+      font-size: 11px;
+      font-weight: 680;
+      letter-spacing: 0.02em;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .release-summary {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--text-secondary);
+      max-width: 660px;
+    }
+
+    .release-date {
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Change List */
+    .change-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .change-item {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .change-item.is-hidden {
+      display: none;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.4px;
+      font-weight: 680;
+      padding: 3px 8px;
+      border-radius: 7px;
+      line-height: 1.3;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .cat-badge.fixed {
+      color: var(--fix);
+      background: var(--fix-soft);
+      border: 1px solid var(--fix-border);
+    }
+
+    .cat-badge.improved {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .cat-badge.added {
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+    }
+
+    .change-body {
+      min-width: 0;
+    }
+
+    .change-title {
+      font-weight: 650;
+      font-size: 14.2px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .change-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.64;
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      padding: 1px 5.5px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      font-family: var(--font-sans);
+      font-size: 11.2px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-radius: 5px;
+      vertical-align: 1px;
+    }
+
+    /* Artifact Footer inside Release Card */
+    .artifact-bar {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .artifact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.6px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      text-decoration: none !important;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+
+    .dl-chip.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .dl-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sha-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sha-label {
+      font-weight: 650;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .sha-code {
+      font-family: var(--font-mono);
+      font-size: 11.6px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+      flex: 1 1 280px;
+    }
+
+    .copy-sha-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 11.8px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .copy-sha-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-sha-btn.copied {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Upgrade Note */
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13.4px;
+      color: var(--text-secondary);
+    }
+
+    .note-card .ico {
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 4px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.2px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 18px 16px 48px;
+      }
+      .sidebar { position: static; }
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .toc-list a {
+        padding: 4px 10px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+      .sidebar-meta { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 22px 18px;
+        gap: 14px;
+      }
+      .hero-icon { width: 72px; height: 72px; }
+      .hero h1 { font-size: 23px; }
+      .release-card { padding: 20px 16px; }
+      .change-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+      }
+      .cat-badge { justify-self: start; }
+      .topbar-inner { padding: 10px 14px; }
+      .version-pill, .gh-label, .theme-label { display: none; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .topbar, .sidebar, .filter-card, .hero-actions, .copy-sha-btn { display: none !important; }
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 0; max-width: none; }
+      .release-card, .hero, .note-card { box-shadow: none; break-inside: avoid; border-color: #d4d4d8; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand home-link" href="./index.html" id="homeLink">
+        <img src="./assets/trio-icon.png" alt="Trio" />
+        <span>Trio</span>
+        <span class="version-pill" data-i18n="top.pill">Changelog</span>
+      </a>
+      <div class="controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" class="active">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+          <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" id="themeLabel">深色</span>
+        </button>
+        <a class="icon-btn" href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span class="gh-label">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" aria-label="Release versions">
+      <div class="toc-heading" data-i18n="toc.heading">版本目录</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#v1-1-1" class="active" data-release="v1-1-1"><span>v1.1.1</span><span class="toc-date">2026-12-29</span></a></li>
+        <li><a href="#v1-1-0" data-release="v1-1-0"><span>v1.1.0</span><span class="toc-date">2026-12-25</span></a></li>
+        <li><a href="#v1-0-0" data-release="v1-0-0"><span>v1.0.0</span><span class="toc-date">2026-12-24</span></a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <span><span data-i18n="meta.latest">Latest</span><strong>v1.1.1</strong></span>
+        <span><span data-i18n="meta.releases">Releases</span><strong>3</strong></span>
+        <span><span>Arch</span><strong>arm64 / x86_64</strong></span>
+        <span><span>macOS</span><strong>14.0+</strong></span>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <img class="hero-icon" src="./assets/trio-icon.png" alt="Trio App Icon" />
+        <div>
+          <div class="hero-eyebrow"><a href="./index.html" id="backHome" style="color:inherit;opacity:.85;">← 返回首页</a> · <span data-i18n="hero.eyebrow">版本演进与校验</span></div>
+          <h1 data-i18n="hero.title">Trio 更新日志</h1>
+          <p data-i18n="hero.lead">记录 Trio 每个版本的修复、优化与新增能力，并附带通用二进制直链与 SHA-256 校验值。</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1.1-universal.zip">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="hero.ctaDownload">下载最新 v1.1.1</span>
+            </a>
+            <a class="btn-secondary doc-link" href="./docs.html">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span data-i18n="hero.ctaDocs">使用文档</span>
+            </a>
+            <a class="btn-secondary" href="https://github.com/kzwrime/Trio/releases" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>GitHub Releases</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter -->
+      <div class="filter-card">
+        <div class="pill-row" id="catPills" role="group" aria-label="Filter changes">
+          <button type="button" class="pill active" data-cat="all" data-i18n="filter.all">全部</button>
+          <button type="button" class="pill" data-cat="fixed" data-i18n="filter.fixed">修复</button>
+          <button type="button" class="pill" data-cat="improved" data-i18n="filter.improved">优化</button>
+          <button type="button" class="pill" data-cat="added" data-i18n="filter.added">新增</button>
+        </div>
+        <div class="filter-count" id="filterCount"></div>
+      </div>
+
+      <!-- v1.1.1 -->
+      <article class="release-card" id="v1-1-1">
+        <div class="release-head">
+          <div class="release-title-group">
+            <div class="release-title-row">
+              <h2>Trio 1.1.1</h2>
+              <span class="tag-chip">v1.1.1</span>
+              <span class="latest-badge" data-i18n="badge.latest">最新版本</span>
+            </div>
+            <p class="release-summary" data-i18n="v111.summary">彻底修复 Option+Tab 意外停在切换面板需按回车、以及光标位置与多屏接缝触发切换器异常的问题。</p>
+          </div>
+          <time class="release-date" datetime="2026-12-29">2026-12-29</time>
+        </div>
+
+        <ul class="change-list">
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v111.c1.t">消除 Option+Tab 意外停住需按回车的问题</div>
+              <div class="change-desc" data-i18n-html="v111.c1.d">将「快速连按两下停在搜索框」改为默认关闭（设置中仍可按需开启，按住 <kbd>⌥</kbd> 时按空格或直接键入仍可随时停住），并收紧双击判定仅限同范围正向连按；缩短修饰键宽限期至 50 ms 并在打开时立即采样状态，松开 <kbd>⌥</kbd> 后立即打字不再误入停住模式。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v111.c2.t">事件驱动即时松手提交（flagsChanged 透传监听）</div>
+              <div class="change-desc" data-i18n-html="v111.c2.d">在 <code class="inline">KeyInterceptor</code> 中新增 <code class="inline">flagsChanged</code> 透传监听并修复 teardown / drain timer 竞态，松开 <kbd>⌥</kbd> 后立即触发切换提交（0–2 ms 响应），不再依赖轮询漏检。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v111.c3.t">隔离鼠标位置干扰与隐身期误点</div>
+              <div class="change-desc" data-i18n-html="v111.c3.d">切换器在前 60 ms 隐身期间禁用鼠标命中（<code class="inline">ignoresMouseEvents</code>），并在面板显现、键盘导航或搜索过滤时重置光标锚点（<code class="inline">SwitcherPointerGuard</code>），避免鼠标停在屏幕中央时静默改选或误点；同项内轻微移动不再打断 <code class="inline">WindowPeek</code> 原位预览。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v111.c4.t">修复双屏边缘与接缝定位、点击配对与列表滚动复位</div>
+              <div class="change-desc" data-i18n-html="v111.c4.d">新增统一屏幕坐标匹配 <code class="inline">Geometry.screenIndex(for:in:)</code> 修复多屏接缝与 Dock 边缘误判；补齐 <code class="inline">SwitcherTile</code> 首次点击响应、可见裁剪区域校验与 <code class="inline">mouseDown</code>/<code class="inline">mouseUp</code> 成对判定，并在打开及搜索过滤时复位滚动位置。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="improved">
+            <span class="cat-badge improved" data-i18n="cat.improved">优化</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v111.c5.t">补充核心单测与无头焦点切换验证</div>
+              <div class="change-desc" data-i18n-html="v111.c5.d">在 <code class="inline">TrioCoreTests</code> 中新增鼠标防抖与多屏定位测试（共 59 项核心测试全部通过），并在无头测试工具中补齐快速松手切换的延迟验证。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="artifact-bar">
+          <div class="artifact-actions">
+            <a class="dl-chip primary" href="https://github.com/kzwrime/Trio/releases/download/v1.1.1/Trio-1.1.1-universal.zip">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Trio-1.1.1-universal.zip · 1.8 MB</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/tag/v1.1.1" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>GitHub Release</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/download/v1.1.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">
+              <span>SHA256SUMS.txt</span>
+            </a>
+          </div>
+          <div class="sha-row">
+            <span class="sha-label">SHA-256</span>
+            <code class="sha-code">6e19737237a97520a479f563872d72734b181ab2d706b8eb3afb94b3f895b2b0</code>
+            <button type="button" class="copy-sha-btn" data-sha="6e19737237a97520a479f563872d72734b181ab2d706b8eb3afb94b3f895b2b0" data-i18n="copySha">复制 SHA-256</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- v1.1.0 -->
+      <article class="release-card" id="v1-1-0">
+        <div class="release-head">
+          <div class="release-title-group">
+            <div class="release-title-row">
+              <h2>Trio 1.1</h2>
+              <span class="tag-chip">v1.1.0</span>
+            </div>
+            <p class="release-summary" data-i18n="v110.summary">新增贴图右键标注工具栏与保存/拷贝按钮，重写稳定网格马赛克打码，并解决标注工具栏展开跳动。</p>
+          </div>
+          <time class="release-date" datetime="2026-12-25">2026-12-25</time>
+        </div>
+
+        <ul class="change-list">
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v110.c1.t">贴图右键工具栏与快捷标注子菜单</div>
+              <div class="change-desc" data-i18n="v110.c1.d">右键任意贴图可随时「显示/隐藏工具栏」，或通过「标注工具」子菜单直接切换「选择和移动」及全部 8 种标注工具；标注进行中同样支持右键操作。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v110.c2.t">贴图悬浮工具栏补全「保存」与「拷贝」</div>
+              <div class="change-desc" data-i18n="v110.c2.d">标注后的贴图可直接通过悬浮工具栏一键拷贝到剪贴板或保存为文件，无需再经右键菜单跳转。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="improved">
+            <span class="cat-badge improved" data-i18n="cat.improved">优化</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v110.c3.t">精简打码填充选项，默认采用马赛克</div>
+              <div class="change-desc" data-i18n="v110.c3.d">移除「油墨笔触」填充选项，保留马赛克与实心两种填充以及笔绘与方形两种形状，默认选中马赛克以提升脱敏效率。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v110.c4.t">锁定马赛克色板并采用固定画布网格，消除变色与闪烁</div>
+              <div class="change-desc" data-i18n="v110.c4.d">锁定每条已绘制马赛克的取色调色板，修复新画马赛克改变旧马赛克颜色的问题；马赛克方格改为固定画布网格与按格坐标哈希配色，解决长弯折涂抹过程中方格流动闪烁。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="fixed">
+            <span class="cat-badge fixed" data-i18n="cat.fixed">修复</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v110.c5.t">工具栏双行预留防跳动与贴图状态同步</div>
+              <div class="change-desc" data-i18n="v110.c5.d">截图与贴图工具栏统一按展开后的双行高度预留位置，修复切换箭头等带次级选项的工具时工具栏从下方突跳到上方的问题；同时修复贴图缩放、拖动及取消保存时的状态同步。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="artifact-bar">
+          <div class="artifact-actions">
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/download/v1.1.0/Trio-1.1-universal.zip">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Trio-1.1-universal.zip · 1.8 MB</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>GitHub Release</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">
+              <span>SHA256SUMS.txt</span>
+            </a>
+          </div>
+          <div class="sha-row">
+            <span class="sha-label">SHA-256</span>
+            <code class="sha-code">7b24eb4564d1706d722baca57fb2910665d6b676d42d2126b207dda5de4b15c2</code>
+            <button type="button" class="copy-sha-btn" data-sha="7b24eb4564d1706d722baca57fb2910665d6b676d42d2126b207dda5de4b15c2" data-i18n="copySha">复制 SHA-256</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- v1.0.0 -->
+      <article class="release-card" id="v1-0-0">
+        <div class="release-head">
+          <div class="release-title-group">
+            <div class="release-title-row">
+              <h2>Trio 1.0</h2>
+              <span class="tag-chip">v1.0.0</span>
+            </div>
+            <p class="release-summary" data-i18n="v100.summary">首个公开版本发布：零第三方依赖、内核沙箱隔离的 macOS 原生菜单栏效率三合一工具。</p>
+          </div>
+          <time class="release-date" datetime="2026-12-24">2026-12-24</time>
+        </div>
+
+        <ul class="change-list">
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v100.c1.t">双样式窗口切换器与原位预览</div>
+              <div class="change-desc" data-i18n-html="v100.c1.d">支持 <kbd>⌥</kbd><kbd>Tab</kbd> 全应用窗口切换与 <kbd>⌥</kbd><kbd>`</kbd> 同应用切换，提供卡片与列表双样式、实时模糊搜索、可调延迟的 <code class="inline">WindowPeek</code> 原位预览以及跨桌面空间直达聚焦。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v100.c2.t">剪贴板历史管理与隐私过滤</div>
+              <div class="change-desc" data-i18n-html="v100.c2.d"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> 随时唤起历史面板，支持文本、图片与文件记录、置顶收藏、即时检索、纯文本粘贴，并自动忽略密码管理器标记的敏感条目。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v100.c3.t">截图标注与桌面悬浮贴图</div>
+              <div class="change-desc" data-i18n-html="v100.c3.d"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>A</kbd> 区域/窗口截图，内置 8 种标注工具（矩形、椭圆、箭头、直线、画笔、马赛克/实心打码、文字、步骤序号），支持置顶悬浮贴图、缩放透明度调节与快速导出。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v100.c4.t">滚动长截图与区域录屏</div>
+              <div class="change-desc" data-i18n="v100.c4.d">自动滚动拼接长图，以及带倒计时与指针开关的 H.264/MP4 区域录屏。</div>
+            </div>
+          </li>
+          <li class="change-item" data-cat="added">
+            <span class="cat-badge added" data-i18n="cat.added">新增</span>
+            <div class="change-body">
+              <div class="change-title" data-i18n="v100.c5.t">纯 Swift / AppKit 通用包与 Seatbelt 内核沙箱</div>
+              <div class="change-desc" data-i18n="v100.c5.d">无任何第三方依赖，提供 arm64 &amp; x86_64 通用二进制，主进程通过内核沙箱禁止联网与创建子进程，所有数据仅保存在本地。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="artifact-bar">
+          <div class="artifact-actions">
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/download/v1.0.0/Trio-1.0-universal.zip">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Trio-1.0-universal.zip · 1.8 MB</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>GitHub Release</span>
+            </a>
+            <a class="dl-chip" href="https://github.com/kzwrime/Trio/releases/download/v1.0.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">
+              <span>SHA256SUMS.txt</span>
+            </a>
+          </div>
+          <div class="sha-row">
+            <span class="sha-label">SHA-256</span>
+            <code class="sha-code">aba162db5c8f958b6451a2157450c23a6d5d104e37bc35acdb6c476bb25f3cba</code>
+            <button type="button" class="copy-sha-btn" data-sha="aba162db5c8f958b6451a2157450c23a6d5d104e37bc35acdb6c476bb25f3cba" data-i18n="copySha">复制 SHA-256</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Upgrade Note -->
+      <div class="note-card">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div data-i18n-html="upgrade.note">所有发布版本均使用同一张本地自签名证书（<code class="inline">Trio Local Signing</code>），覆盖安装新版本可直接沿用已授予的辅助功能与录屏权限。首次下载后请按 <a class="doc-link" href="./docs.html#install">安装指南</a> 校验哈希并移除隔离属性。</div>
+      </div>
+
+      <footer>
+        <span data-i18n="footer.note">Trio 发布记录 · 通用二进制（arm64 &amp; x86_64）· macOS 14.0+</span>
+        <div class="footer-links">
+          <a class="home-link" href="./index.html" data-i18n="footer.home">首页</a>
+          <a class="doc-link" href="./docs.html" data-i18n="footer.docs">使用文档</a>
+          <a href="https://github.com/kzwrime/Trio/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>
+          <a href="https://github.com/kzwrime/Trio/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const I18N = {
+        zh: {
+          title: 'Trio — 更新日志',
+          'top.pill': '更新日志',
+          dark: '深色',
+          light: '浅色',
+          copySha: '复制 SHA-256',
+          copied: '已复制',
+          'toc.heading': '版本目录',
+          'meta.latest': '最新版本',
+          'meta.releases': '发布数量',
+          'hero.eyebrow': '版本演进与校验',
+          'hero.title': 'Trio 更新日志',
+          'hero.lead': '记录 Trio 每个版本的修复、优化与新增能力，并附带通用二进制直链与 SHA-256 校验值。',
+          'hero.ctaDownload': '下载最新 v1.1.1',
+          'hero.ctaDocs': '使用文档',
+          'filter.all': '全部',
+          'filter.fixed': '修复',
+          'filter.improved': '优化',
+          'filter.added': '新增',
+          countText: (items, rels) => `显示 ${rels} 个版本中的 ${items} 项更新`,
+          'badge.latest': '最新版本',
+          'cat.fixed': '修复',
+          'cat.improved': '优化',
+          'cat.added': '新增',
+          'v111.summary': '彻底修复 Option+Tab 意外停在切换面板需按回车、以及光标位置与多屏接缝触发切换器异常的问题。',
+          'v111.c1.t': '消除 Option+Tab 意外停住需按回车的问题',
+          'v111.c1.d': '将「快速连按两下停在搜索框」改为默认关闭（设置中仍可按需开启，按住 <kbd>⌥</kbd> 时按空格或直接键入仍可随时停住），并收紧双击判定仅限同范围正向连按；缩短修饰键宽限期至 50 ms 并在打开时立即采样状态，松开 <kbd>⌥</kbd> 后立即打字不再误入停住模式。',
+          'v111.c2.t': '事件驱动即时松手提交（flagsChanged 透传监听）',
+          'v111.c2.d': '在 <code class="inline">KeyInterceptor</code> 中新增 <code class="inline">flagsChanged</code> 透传监听并修复 teardown / drain timer 竞态，松开 <kbd>⌥</kbd> 后立即触发切换提交（0–2 ms 响应），不再依赖轮询漏检。',
+          'v111.c3.t': '隔离鼠标位置干扰与隐身期误点',
+          'v111.c3.d': '切换器在前 60 ms 隐身期间禁用鼠标命中（<code class="inline">ignoresMouseEvents</code>），并在面板显现、键盘导航或搜索过滤时重置光标锚点（<code class="inline">SwitcherPointerGuard</code>），避免鼠标停在屏幕中央时静默改选或误点；同项内轻微移动不再打断 <code class="inline">WindowPeek</code> 原位预览。',
+          'v111.c4.t': '修复双屏边缘与接缝定位、点击配对与列表滚动复位',
+          'v111.c4.d': '新增统一屏幕坐标匹配 <code class="inline">Geometry.screenIndex(for:in:)</code> 修复多屏接缝与 Dock 边缘误判；补齐 <code class="inline">SwitcherTile</code> 首次点击响应、可见裁剪区域校验与 <code class="inline">mouseDown</code>/<code class="inline">mouseUp</code> 成对判定，并在打开及搜索过滤时复位滚动位置。',
+          'v111.c5.t': '补充核心单测与无头焦点切换验证',
+          'v111.c5.d': '在 <code class="inline">TrioCoreTests</code> 中新增鼠标防抖与多屏定位测试（共 59 项核心测试全部通过），并在无头测试工具中补齐快速松手切换的延迟验证。',
+          'v110.summary': '新增贴图右键标注工具栏与保存/拷贝按钮，重写稳定网格马赛克打码，并解决标注工具栏展开跳动。',
+          'v110.c1.t': '贴图右键工具栏与快捷标注子菜单',
+          'v110.c1.d': '右键任意贴图可随时「显示/隐藏工具栏」，或通过「标注工具」子菜单直接切换「选择和移动」及全部 8 种标注工具；标注进行中同样支持右键操作。',
+          'v110.c2.t': '贴图悬浮工具栏补全「保存」与「拷贝」',
+          'v110.c2.d': '标注后的贴图可直接通过悬浮工具栏一键拷贝到剪贴板或保存为文件，无需再经右键菜单跳转。',
+          'v110.c3.t': '精简打码填充选项，默认采用马赛克',
+          'v110.c3.d': '移除「油墨笔触」填充选项，保留马赛克与实心两种填充以及笔绘与方形两种形状，默认选中马赛克以提升脱敏效率。',
+          'v110.c4.t': '锁定马赛克色板并采用固定画布网格，消除变色与闪烁',
+          'v110.c4.d': '锁定每条已绘制马赛克的取色调色板，修复新画马赛克改变旧马赛克颜色的问题；马赛克方格改为固定画布网格与按格坐标哈希配色，解决长弯折涂抹过程中方格流动闪烁。',
+          'v110.c5.t': '工具栏双行预留防跳动与贴图状态同步',
+          'v110.c5.d': '截图与贴图工具栏统一按展开后的双行高度预留位置，修复切换箭头等带次级选项的工具时工具栏从下方突跳到上方的问题；同时修复贴图缩放、拖动及取消保存时的状态同步。',
+          'v100.summary': '首个公开版本发布：零第三方依赖、内核沙箱隔离的 macOS 原生菜单栏效率三合一工具。',
+          'v100.c1.t': '双样式窗口切换器与原位预览',
+          'v100.c1.d': '支持 <kbd>⌥</kbd><kbd>Tab</kbd> 全应用窗口切换与 <kbd>⌥</kbd><kbd>`</kbd> 同应用切换，提供卡片与列表双样式、实时模糊搜索、可调延迟的 <code class="inline">WindowPeek</code> 原位预览以及跨桌面空间直达聚焦。',
+          'v100.c2.t': '剪贴板历史管理与隐私过滤',
+          'v100.c2.d': '<kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> 随时唤起历史面板，支持文本、图片与文件记录、置顶收藏、即时检索、纯文本粘贴，并自动忽略密码管理器标记的敏感条目。',
+          'v100.c3.t': '截图标注与桌面悬浮贴图',
+          'v100.c3.d': '<kbd>⇧</kbd><kbd>⌘</kbd><kbd>A</kbd> 区域/窗口截图，内置 8 种标注工具（矩形、椭圆、箭头、直线、画笔、马赛克/实心打码、文字、步骤序号），支持置顶悬浮贴图、缩放透明度调节与快速导出。',
+          'v100.c4.t': '滚动长截图与区域录屏',
+          'v100.c4.d': '自动滚动拼接长图，以及带倒计时与指针开关的 H.264/MP4 区域录屏。',
+          'v100.c5.t': '纯 Swift / AppKit 通用包与 Seatbelt 内核沙箱',
+          'v100.c5.d': '无任何第三方依赖，提供 arm64 & x86_64 通用二进制，主进程通过内核沙箱禁止联网与创建子进程，所有数据仅保存在本地。',
+          'upgrade.note': '所有发布版本均使用同一张本地自签名证书（<code class="inline">Trio Local Signing</code>），覆盖安装新版本可直接沿用已授予的辅助功能与录屏权限。首次下载后请按 <a class="doc-link" href="./docs.html?lang=zh#install">安装指南</a> 校验哈希并移除隔离属性。',
+          'footer.note': 'Trio 发布记录 · 通用二进制（arm64 & x86_64）· macOS 14.0+',
+          'footer.home': '首页',
+          'footer.docs': '使用文档'
+        },
+        en: {
+          title: 'Trio — Changelog',
+          'top.pill': 'Changelog',
+          dark: 'Dark',
+          light: 'Light',
+          copySha: 'Copy SHA-256',
+          copied: 'Copied',
+          'toc.heading': 'Releases',
+          'meta.latest': 'Latest',
+          'meta.releases': 'Releases',
+          'hero.eyebrow': 'Release History & Checksums',
+          'hero.title': 'Trio Changelog',
+          'hero.lead': 'Every bug fix, improvement, and feature release for Trio, complete with direct universal binary downloads and SHA-256 checksums.',
+          'hero.ctaDownload': 'Download v1.1.1',
+          'hero.ctaDocs': 'Documentation',
+          'filter.all': 'All',
+          'filter.fixed': 'Fixed',
+          'filter.improved': 'Improved',
+          'filter.added': 'Added',
+          countText: (items, rels) => `Showing ${items} ${items === 1 ? 'change' : 'changes'} across ${rels} ${rels === 1 ? 'release' : 'releases'}`,
+          'badge.latest': 'Latest',
+          'cat.fixed': 'Fixed',
+          'cat.improved': 'Improved',
+          'cat.added': 'Added',
+          'v111.summary': 'Fixes unexpected Option+Tab parking that required pressing Return, plus cursor-position and multi-display edge anomalies in the switcher.',
+          'v111.c1.t': 'Eliminated unexpected Option+Tab parking requiring Return',
+          'v111.c1.d': 'Changed "Double-tap Option+Tab to stay open in search" to default off (still optional in Settings; pressing Space or typing while holding <kbd>⌥</kbd> still parks on demand) and restricted double-tap to same-scope forward presses. Shortened hold grace to 50 ms, sampled modifier state immediately on open, and committed instead of parking when typing starts right after releasing <kbd>⌥</kbd>.',
+          'v111.c2.t': 'Event-driven instant modifier release commit (flagsChanged tap)',
+          'v111.c2.d': 'Added pass-through <code class="inline">flagsChanged</code> monitoring in <code class="inline">KeyInterceptor</code> and fixed drain-timer teardown races so releasing <kbd>⌥</kbd> commits the switch immediately (0–2 ms event-driven latency).',
+          'v111.c3.t': 'Isolated cursor interference and hidden-phase stray clicks',
+          'v111.c3.d': 'Disabled mouse hit-testing during the initial 60 ms hidden reveal window (<code class="inline">ignoresMouseEvents</code>) and reset the pointer anchor via <code class="inline">SwitcherPointerGuard</code> on reveal, keyboard navigation, and search filtering. Intra-tile jitter no longer cancels live <code class="inline">WindowPeek</code>.',
+          'v111.c4.t': 'Fixed dual-display seams, paired tile clicks, and scroll reset',
+          'v111.c4.d': 'Added <code class="inline">Geometry.screenIndex(for:in:)</code> to fix multi-display seam and Dock edge detection; added first-mouse activation, visible clip checks, and paired <code class="inline">mouseDown</code>/<code class="inline">mouseUp</code> validation in <code class="inline">SwitcherTile</code>; reset scroll offset on open and filter updates.',
+          'v111.c5.t': 'Expanded core tests and headless focus timing checks',
+          'v111.c5.d': 'Added unit tests in <code class="inline">TrioCoreTests</code> for pointer guards and multi-display matching (59/59 core tests passing) alongside headless quick-release latency assertions.',
+          'v110.summary': 'Adds a right-click annotation toolbar and Save/Copy actions for pinned images, stabilizes mosaic redaction on a fixed canvas grid, and prevents toolbar jump.',
+          'v110.c1.t': 'Right-click toolbar and annotation submenu for pinned images',
+          'v110.c1.d': 'Right-click any pinned screenshot to toggle its floating toolbar or jump directly to Select/Move and all 8 annotation tools from the context submenu, even while actively annotating.',
+          'v110.c2.t': 'Save and Copy buttons on the floating pin toolbar',
+          'v110.c2.d': 'Added direct Save and Copy actions to the pinned image toolbar for one-click export without leaving annotation mode.',
+          'v110.c3.t': 'Streamlined redaction fills with Mosaic as default',
+          'v110.c3.d': 'Removed the ink brush fill option so Mosaic is the default fill, retaining Mosaic and Solid fills across Freehand and Rectangle shapes.',
+          'v110.c4.t': 'Locked mosaic palettes and fixed canvas grid to stop shimmer',
+          'v110.c4.d': 'Locked the sampled palette per drawn mosaic stroke so new strokes never shift older ones, and anchored mosaic cells to a fixed canvas grid with per-cell coordinate hashing to eliminate shimmering on long curved strokes.',
+          'v110.c5.t': 'Fixed two-row toolbar placement and pin state synchronization',
+          'v110.c5.d': 'Reserved expanded two-row toolbar height up front for both capture and pin bars so switching to tools with secondary options (like Arrow) no longer makes the bar jump upward; fixed zoom, drag, and canceled-save state sync.',
+          'v100.summary': 'Initial public release: a zero-dependency, kernel-sandboxed native macOS menu bar utility combining window switching, clipboard history, and capture tools.',
+          'v100.c1.t': 'Dual-style window switcher with live WindowPeek',
+          'v100.c1.d': 'Supports <kbd>⌥</kbd><kbd>Tab</kbd> across all apps and <kbd>⌥</kbd><kbd>`</kbd> within the active app, with Card and List layouts, fuzzy search, adjustable-delay in-place <code class="inline">WindowPeek</code>, and cross-Space focus.',
+          'v100.c2.t': 'Clipboard history with privacy filtering',
+          'v100.c2.d': 'Open with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> to search, pin, and paste text, images, or files (including plain-text paste), while automatically skipping concealed password-manager entries.',
+          'v100.c3.t': 'Screenshot capture, 8 annotation tools, and floating pins',
+          'v100.c3.d': 'Capture regions or windows with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>A</kbd>, annotate with 8 built-in tools (rectangle, ellipse, arrow, line, freehand, mosaic/solid redaction, text, step numbers), and pin floating references on screen.',
+          'v100.c4.t': 'Scrolling capture and region screen recording',
+          'v100.c4.d': 'Automated scrolling capture with seamless stitching plus H.264/MP4 region recording with countdown and cursor visibility toggles.',
+          'v100.c5.t': 'Pure Swift / AppKit universal binary with Seatbelt sandbox',
+          'v100.c5.d': 'Zero third-party dependencies, universal arm64 & x86_64 binary, and kernel-enforced Seatbelt sandboxing blocking networking and subprocesses in the main process.',
+          'upgrade.note': 'All releases share the same local self-signed certificate (<code class="inline">Trio Local Signing</code>), so upgrading in place preserves granted Accessibility and Screen Recording permissions. On first download, follow the <a class="doc-link" href="./docs.html?lang=en#install">Install Guide</a> to verify the checksum and clear quarantine.',
+          'footer.note': 'Trio Release History · Universal Binary (arm64 & x86_64) · macOS 14.0+',
+          'footer.home': 'Home',
+          'footer.docs': 'Documentation'
+        }
+      };
+
+      const root = document.documentElement;
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      const storedLang = localStorage.getItem('trio-docs-lang');
+      const browserLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      let currentLang = (urlLang === 'zh' || urlLang === 'en') ? urlLang : (storedLang || browserLang);
+      let currentCat = 'all';
+
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+      const filterCount = document.getElementById('filterCount');
+      const storedTheme = localStorage.getItem('trio-docs-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        const isDark = theme === 'dark';
+        themeIcon.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        themeLabel.textContent = isDark ? I18N[currentLang].light : I18N[currentLang].dark;
+      }
+
+      function applyFilter(cat) {
+        currentCat = cat;
+        document.querySelectorAll('#catPills .pill').forEach((p) => {
+          p.classList.toggle('active', p.dataset.cat === cat);
+        });
+        let visibleItems = 0;
+        let visibleReleases = 0;
+        document.querySelectorAll('.release-card').forEach((card) => {
+          let cardVisible = 0;
+          card.querySelectorAll('.change-item').forEach((item) => {
+            const match = cat === 'all' || item.dataset.cat === cat;
+            item.classList.toggle('is-hidden', !match);
+            if (match) cardVisible += 1;
+          });
+          card.classList.toggle('is-hidden', cardVisible === 0);
+          const tocLink = document.querySelector(`#tocList a[data-release="${card.id}"]`);
+          if (tocLink) tocLink.classList.toggle('dimmed', cardVisible === 0);
+          if (cardVisible > 0) {
+            visibleReleases += 1;
+            visibleItems += cardVisible;
+          }
+        });
+        filterCount.textContent = I18N[currentLang].countText(visibleItems, visibleReleases);
+      }
+
+      function applyLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('trio-docs-lang', lang);
+        root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        const dict = I18N[lang];
+        document.title = dict.title;
+
+        const bh = document.getElementById('backHome');
+        if (bh) {
+          bh.href = './index.html?lang=' + lang;
+          bh.textContent = lang === 'zh' ? '← 返回首页' : '← Home';
+        }
+
+        document.querySelectorAll('.lang-switch button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.querySelectorAll('.home-link').forEach((a) => {
+          a.href = './index.html?lang=' + lang;
+        });
+        document.querySelectorAll('.doc-link').forEach((a) => {
+          const hashIdx = a.getAttribute('href').indexOf('#');
+          const hash = hashIdx >= 0 ? a.getAttribute('href').slice(hashIdx) : '';
+          a.href = './docs.html?lang=' + lang + hash;
+        });
+        document.querySelectorAll('.copy-sha-btn').forEach((btn) => {
+          if (!btn.classList.contains('copied')) btn.textContent = dict.copySha;
+        });
+
+        applyTheme(root.dataset.theme || (prefersDark ? 'dark' : 'light'));
+        applyFilter(currentCat);
+      }
+
+      document.querySelectorAll('.lang-switch button').forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('trio-docs-theme', next);
+        applyTheme(next);
+      });
+
+      document.querySelectorAll('#catPills .pill').forEach((pill) => {
+        pill.addEventListener('click', () => applyFilter(pill.dataset.cat));
+      });
+
+      document.querySelectorAll('#tocList a').forEach((link) => {
+        link.addEventListener('click', () => {
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target && target.classList.contains('is-hidden')) {
+            applyFilter('all');
+          }
+        });
+      });
+
+      document.querySelectorAll('.copy-sha-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const sha = btn.dataset.sha;
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(sha);
+            ok = true;
+          } catch {
+            const area = document.createElement('textarea');
+            area.value = sha;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            ok = document.execCommand('copy');
+            area.remove();
+          }
+          if (ok) {
+            btn.textContent = I18N[currentLang].copied;
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = I18N[currentLang].copySha;
+              btn.classList.remove('copied');
+            }, 1500);
+          }
+        });
+      });
+
+      const tocLinks = Array.from(document.querySelectorAll('#tocList a'));
+      const cards = tocLinks.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (!hit.length) return;
+          const id = '#' + hit[0].target.id;
+          tocLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === id));
+        }, { rootMargin: '-80px 0px -65% 0px', threshold: 0.01 });
+        cards.forEach((c) => obs.observe(c));
+      }
+
+      applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+      applyLang(currentLang);
+    })();
+  </script>
+</body>
+</html>

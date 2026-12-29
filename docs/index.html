@@ -120,12 +120,13 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 22px;
       font-size: 12.5px;
       font-weight: 450;
       color: var(--ink-secondary);
     }
 
+    .nav-links a { white-space: nowrap; }
     .nav-links a:hover { color: var(--ink); }
 
     .nav-actions {
@@ -1201,6 +1202,7 @@
         <a href="#capture" data-i18n="nav.capture">截图与标注</a>
         <a href="#security" data-i18n="nav.security">安全</a>
         <a href="./docs.html" class="doc-link" data-i18n="nav.docs">文档</a>
+        <a href="./changelog.html" class="changelog-link" data-i18n="nav.changelog">更新日志</a>
         <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="nav-actions">
@@ -1240,8 +1242,8 @@
           <span data-i18n="hero.ctaDocs">阅读文档</span>
           <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
-        <a class="btn-link" href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="hero.ctaRel">校验与历史版本</span>
+        <a class="btn-link changelog-link" href="./changelog.html">
+          <span data-i18n="hero.ctaRel">更新日志</span>
           <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
       </div>
@@ -1514,6 +1516,10 @@
           <span data-i18n="end.ctaDocs">前往完整文档</span>
           <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
+        <a class="btn-link changelog-link" href="./changelog.html">
+          <span data-i18n="end.ctaChangelog">查看更新日志</span>
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
       </div>
     </div>
   </section>
@@ -1524,6 +1530,7 @@
       <div class="footer-links">
         <a href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer.rel">下载</a>
         <a class="doc-link" href="./docs.html" data-i18n="footer.docs">文档</a>
+        <a class="changelog-link" href="./changelog.html" data-i18n="footer.changelog">更新日志</a>
         <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.sec">安全策略</a>
         <a href="https://github.com/kzwrime/Trio/issues" target="_blank" rel="noopener noreferrer">Issues</a>
@@ -1542,6 +1549,7 @@
           'nav.capture': '截图与标注',
           'nav.security': '安全',
           'nav.docs': '文档',
+          'nav.changelog': '更新日志',
           'nav.cta': '下载',
           'hero.kicker': '原生 macOS 菜单栏工具',
           'hero.t1': '三合一，',
@@ -1550,7 +1558,7 @@
           'hero.ctaDl': '下载 Trio 1.1.1',
           'hero.ctaFilm': '观看演示',
           'hero.ctaDocs': '阅读文档',
-          'hero.ctaRel': '校验与发布说明',
+          'hero.ctaRel': '更新日志',
           'hero.ctaGh': 'GitHub 源码',
           'hero.metaSandbox': '禁止联网',
           'film.eyebrow': '功能演示',
@@ -1604,9 +1612,11 @@
           'end.sub': '查看完整安装命令、系统权限清单、快捷键速查与安全边界说明。',
           'end.ctaDl': '下载 Trio 1.1.1',
           'end.ctaDocs': '前往完整文档',
+          'end.ctaChangelog': '查看更新日志',
           'footer.copy': 'Trio v1.1.1 · macOS 14.0+ · 原生 Swift 与 AppKit',
           'footer.rel': '下载',
           'footer.docs': '文档',
+          'footer.changelog': '更新日志',
           'footer.sec': '安全策略'
         },
         en: {
@@ -1617,6 +1627,7 @@
           'nav.capture': 'Capture',
           'nav.security': 'Security',
           'nav.docs': 'Docs',
+          'nav.changelog': 'Changelog',
           'nav.cta': 'Download',
           'hero.kicker': 'Native macOS Menu Bar Utility',
           'hero.t1': 'Three essentials. ',
@@ -1625,7 +1636,7 @@
           'hero.ctaDl': 'Download Trio 1.1.1',
           'hero.ctaFilm': 'Watch Demo',
           'hero.ctaDocs': 'Read Docs',
-          'hero.ctaRel': 'Release Notes',
+          'hero.ctaRel': 'Changelog',
           'hero.ctaGh': 'View Source',
           'hero.metaSandbox': 'Zero network access',
           'film.eyebrow': 'Product Tour',
@@ -1679,9 +1690,11 @@
           'end.sub': 'Explore full installation commands, permissions, shortcuts, and security boundaries.',
           'end.ctaDl': 'Download Trio 1.1.1',
           'end.ctaDocs': 'Open Documentation',
+          'end.ctaChangelog': 'View Changelog',
           'footer.copy': 'Trio v1.1.1 · macOS 14.0+ · Native Swift & AppKit',
           'footer.rel': 'Download',
           'footer.docs': 'Docs',
+          'footer.changelog': 'Changelog',
           'footer.sec': 'Security'
         }
       };
@@ -1725,6 +1738,9 @@
         });
         document.querySelectorAll('.doc-link').forEach((a) => {
           a.href = './docs.html?lang=' + next;
+        });
+        document.querySelectorAll('.changelog-link').forEach((a) => {
+          a.href = './changelog.html?lang=' + next;
         });
       }
 

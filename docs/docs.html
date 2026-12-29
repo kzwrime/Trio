@@ -1151,6 +1151,10 @@
             <a class="btn-secondary" href="#install">
               <span data-i18n="hero.ctaInstall">安装指南</span>
             </a>
+            <a class="btn-secondary changelog-link" href="./changelog.html">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span data-i18n="hero.ctaChangelog">更新日志</span>
+            </a>
             <a class="btn-secondary" href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">
               <svg class="ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
               <span>Releases</span>
@@ -1489,6 +1493,7 @@
       <footer>
         <span data-i18n="footer.note">依据 Trio 1.1.1 源码核对 · 支持离线查阅与打印导出 PDF</span>
         <div class="footer-links">
+          <a class="changelog-link" href="./changelog.html" data-i18n="footer.changelog">更新日志</a>
           <a href="https://github.com/kzwrime/Trio/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
           <a href="https://github.com/kzwrime/Trio" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://github.com/kzwrime/Trio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
@@ -1521,6 +1526,7 @@
           'hero.lead': 'Trio 集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。应用基于 Swift 与 AppKit 构建，无第三方依赖，主进程经内核沙箱禁止联网与创建子进程。',
           'hero.ctaDownload': '下载 Trio 1.1.1',
           'hero.ctaInstall': '安装指南',
+          'hero.ctaChangelog': '更新日志',
           'dl.title': 'Trio-1.1.1-universal.zip · 1.8 MB',
           'dl.btn': '直接下载',
           'hero.ctaSource': '查看源码',
@@ -1665,6 +1671,7 @@
           'faq.q5': '关于私有接口与 Mac App Store',
           'faq.a5': '为精确识别窗口 ID、所属 Space 并直接切换至指定窗口，Trio 仅在 <code class="inline">Sources/CSystem</code> 中动态调用少量 macOS 私有窗口接口。因公开 API 无等价能力，应用无法上架 Mac App Store，且在 macOS 大版本升级后可能需要适配。',
           'footer.note': '依据 Trio 1.1.1 源码核对 · 支持离线查阅与打印导出 PDF',
+          'footer.changelog': '更新日志',
           shortcuts: [
             ['global', '全局', '<kbd>⌥</kbd><kbd>⇥</kbd>', '切换窗口（加 <kbd>⇧</kbd> 反向切换）'],
             ['global', '全局', '<kbd>⌥</kbd><kbd>`</kbd>', '仅切换当前应用的窗口'],
@@ -1716,6 +1723,7 @@
           'hero.lead': 'Trio integrates a window switcher, clipboard history, screenshot annotation and pinning, scrolling capture, and region recording. Built with Swift and AppKit with zero third-party dependencies, its main process disables networking and subprocess creation via kernel sandboxing.',
           'hero.ctaDownload': 'Download Trio 1.1.1',
           'hero.ctaInstall': 'Install Guide',
+          'hero.ctaChangelog': 'Changelog',
           'dl.title': 'Trio-1.1.1-universal.zip · 1.8 MB',
           'dl.btn': 'Download',
           'hero.ctaSource': 'View Source',
@@ -1860,6 +1868,7 @@
           'faq.q5': 'Private APIs and Mac App Store availability',
           'faq.a5': 'To resolve window IDs, Spaces, and direct window focus, Trio dynamically looks up a minimal set of private macOS window interfaces inside <code class="inline">Sources/CSystem</code>. Because equivalent public APIs do not exist, Trio cannot be distributed on the Mac App Store and may require adaptation after major macOS releases.',
           'footer.note': 'Verified against Trio 1.1.1 source · Offline-ready & print-to-PDF friendly',
+          'footer.changelog': 'Changelog',
           shortcuts: [
             ['global', 'Global', '<kbd>⌥</kbd><kbd>⇥</kbd>', 'Switch windows (add <kbd>⇧</kbd> to reverse)'],
             ['global', 'Global', '<kbd>⌥</kbd><kbd>`</kbd>', 'Switch windows of the active app'],
@@ -1961,6 +1970,9 @@
         document.title = dict.title;
         const hl = document.getElementById('homeLink'); if (hl) hl.href = './index.html?lang=' + lang;
         const bh = document.getElementById('backHome'); if (bh) { bh.href = './index.html?lang=' + lang; bh.textContent = lang === 'zh' ? '← 返回首页' : '← Home'; }
+        document.querySelectorAll('.changelog-link').forEach((a) => {
+          a.href = './changelog.html?lang=' + lang;
+        });
 
         document.querySelectorAll('.lang-switch button').forEach((b) => {
           b.classList.toggle('active', b.dataset.lang === lang);

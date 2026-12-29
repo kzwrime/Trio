@@ -1,6 +1,6 @@
 # Trio
 
-[English](README.md) · [在线说明书](https://kzwrime.github.io/Trio/) · [安全策略](SECURITY.md)
+[English](README.md) · [在线说明书](https://kzwrime.github.io/Trio/) · [更新日志](https://kzwrime.github.io/Trio/changelog.html) · [安全策略](SECURITY.md)
 
 Trio 是一款原生 macOS 菜单栏工具，集成窗口切换、剪贴板历史、截图贴图标注、滚动长截图与区域录屏。采用 Swift 与 AppKit 编写，无第三方依赖。
 
@@ -13,6 +13,7 @@ Trio 是一款原生 macOS 菜单栏工具，集成窗口切换、剪贴板历�
 
 - **[下载 Trio 1.1.1（`Trio-1.1.1-universal.zip`，1.8 MB）](https://github.com/kzwrime/Trio/releases/latest/download/Trio-1.1.1-universal.zip)**
 - [SHA256SUMS.txt](https://github.com/kzwrime/Trio/releases/latest/download/SHA256SUMS.txt)（`6e19737237a97520a479f563872d72734b181ab2d706b8eb3afb94b3f895b2b0`）
+- [更新日志](CHANGELOG.md)（[在线查看](https://kzwrime.github.io/Trio/changelog.html)）
 - [发布页（Releases）](https://github.com/kzwrime/Trio/releases/latest)
 
 由于该版本使用本地自签名证书且未经 Apple 公证，首次启动前请校验哈希值并移除隔离属性：
