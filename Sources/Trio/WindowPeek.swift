@@ -51,6 +51,7 @@ final class WindowPeek {
     }
 
     private func present(_ image: CGImage, frame: CGRect, below switcher: NSWindow) {
+        guard switcher.isVisible else { return }
         isVisible = true
         picture.layer?.contents = image
         panel.setFrame(frame, display: true)

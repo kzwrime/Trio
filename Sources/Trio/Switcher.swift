@@ -33,9 +33,11 @@ private final class SwitcherTile: NSView {
     var isSelected = false { didSet { if oldValue != isSelected { needsDisplay = true } } }
     var onSelect: (() -> Void)?
     var onChoose: (() -> Void)?
+    private var isPressed = false
 
     override var isFlipped: Bool { true }
     override var wantsUpdateLayer: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -65,6 +67,7 @@ private final class SwitcherTile: NSView {
     }
 
     func configure(_ window: SwitchableWindow, image: CGImage?) {
+        isPressed = false
         largeIcon.image = window.icon
         smallIcon.image = window.icon
         titleLabel.stringValue = window.title
@@ -115,8 +118,30 @@ private final class SwitcherTile: NSView {
         addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .activeAlways], owner: self))
     }
 
-    override func mouseMoved(with event: NSEvent) { onSelect?() }
-    override func mouseUp(with event: NSEvent) { onChoose?() }
+    private func containsPointer(at windowLocation: NSPoint) -> Bool {
+        guard !isHidden else { return false }
+        let local = convert(windowLocation, from: nil)
+        guard bounds.contains(local) else { return false }
+        if let clipView = enclosingScrollView?.contentView {
+            return clipView.bounds.contains(clipView.convert(windowLocation, from: nil))
+        }
+        return true
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        guard containsPointer(at: event.locationInWindow) else { return }
+        onSelect?()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        isPressed = containsPointer(at: event.locationInWindow)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let shouldChoose = isPressed && containsPointer(at: event.locationInWindow)
+        isPressed = false
+        if shouldChoose { onChoose?() }
+    }
     override func accessibilityPerformPress() -> Bool { onChoose?(); return true }
 }
 
@@ -244,6 +269,8 @@ final class SwitcherView: NSView, NSTextFieldDelegate {
         if tiles.indices.contains(index) { grid.scrollToVisible(tiles[index].frame) }
     }
 
+    func resetScroll() { grid.scroll(.zero) }
+
     func setImage(_ image: CGImage, at index: Int) { tiles[index].setImage(image) }
     func setTitle(_ title: String, at index: Int) { tiles[index].setTitle(title) }
 }
@@ -265,7 +292,7 @@ final class SwitcherController {
     private var capacity = 0
     private(set) var query = ""
     var style = SwitcherStyle.thumbnails
-    var parksOnDoubleTap = true
+    var parksOnDoubleTap = false
     var peekDelay: TimeInterval = 0
     /// Applies after the first preview, until the switcher closes: someone who looked at one window often wants to see more.
     var nextPeekDelay: TimeInterval = 0
@@ -278,6 +305,7 @@ final class SwitcherController {
     private var lastPress: TimeInterval = 0
     private var pressCount = 0
     private var isDoubleTap = false
+    private var activeSameApplicationOnly = false
     private var closingKey: UInt16?
     private var screen = NSScreen.underMouse
     private lazy var peek = WindowPeek(capturer: capturer)
@@ -288,7 +316,7 @@ final class SwitcherController {
     private var holdFlags: CGEventFlags = []
     private var hasSeenHold = false
     private var holdDeadline: TimeInterval = 0
-    private static let holdGrace: TimeInterval = 0.12
+    private static let holdGrace: TimeInterval = 0.05
     private static let doubleTapInterval: TimeInterval = 0.24
     private static let doubleTapRelease: TimeInterval = 0.35
     private(set) var openCount = 0
@@ -305,8 +333,7 @@ final class SwitcherController {
     private var peekTimer: Timer?
     private var repeatTimer: Timer?
     private var captureTask: Task<Void, Never>?
-    private var openingMouseLocation = NSPoint.zero
-    private var hasMovedMouse = false
+    private var pointerGuard = SwitcherPointerGuard()
     private(set) var isActive = false
 
     init(registry: WindowRegistry, capturer: ScreenCapturer) {
@@ -323,33 +350,38 @@ final class SwitcherController {
                   let key = NSEvent(cgEvent: event) else { return false }
             return self.handleKey(key)
         }
+        interceptor.onFlagsChanged = { [weak self] flags in
+            guard let self, self.isActive else { return }
+            self.updateHold(flags, isEvent: true)
+        }
         view.onQuery = { [weak self] in self?.filter($0) }
         panel.onFlagsChanged = { [weak self] event in
             guard let self, self.isActive else { return }
             self.updateHold(CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue)), isEvent: true)
         }
         view.onSelect = { [weak self] index in
-            guard let self else { return }
-            let mouse = NSEvent.mouseLocation
-            guard self.hasMovedMouse || hypot(mouse.x - self.openingMouseLocation.x, mouse.y - self.openingMouseLocation.y) > 12 else { return }
-            self.hasMovedMouse = true
+            guard let self, self.isActive, self.panel.alphaValue > 0, self.windows.indices.contains(index) else { return }
+            guard self.pointerGuard.shouldSelect(index: index, current: self.selection.index, pointer: NSEvent.mouseLocation) else { return }
+            self.isDoubleTap = false
             self.selection.select(index)
             self.selectionChanged()
         }
         view.onChoose = { [weak self] index in
-            self?.selection.select(index)
-            self?.commit()
+            guard let self, self.isActive, self.panel.alphaValue > 0, self.windows.indices.contains(index) else { return }
+            self.selection.select(index)
+            self.commit()
         }
         registry.onUpdate = { [weak self] in self?.updateTitles() }
     }
 
     func press(reversed: Bool, sameApplicationOnly: Bool, holding flags: CGEventFlags, eventTime: TimeInterval) {
         startRepeating(reversed ? -1 : 1)
-        pressCount = isActive ? pressCount + 1 : 1
-        isDoubleTap = pressCount == 2 && eventTime - lastPress < Self.doubleTapInterval
+        let wasActive = isActive
+        pressCount = wasActive ? pressCount + 1 : 1
+        isDoubleTap = wasActive && !isParked && !reversed && sameApplicationOnly == activeSameApplicationOnly && pressCount == 2 && eventTime - lastPress < Self.doubleTapInterval
         lastPress = eventTime
         isHoldReleased = false
-        if isActive {
+        if wasActive {
             advance(by: reversed ? -1 : 1)
             return
         }
@@ -362,6 +394,7 @@ final class SwitcherController {
         #endif
         guard !result.windows.isEmpty else { return stopRepeating() }
         isActive = true
+        activeSameApplicationOnly = sameApplicationOnly
         hasPeeked = false
         screen = .underMouse
         all = result.windows
@@ -376,19 +409,20 @@ final class SwitcherController {
         selection = SwitcherSelection(count: windows.count, startsOnCurrent: result.startsOnCurrent, reversed: reversed)
         openCount += 1
         holdFlags = flags
-        hasSeenHold = false
-        hasMovedMouse = false
+        hasSeenHold = !flags.isEmpty && CGEventSource.flagsState(.combinedSessionState).contains(flags)
+        pointerGuard.begin(at: NSEvent.mouseLocation)
         holdDeadline = ProcessInfo.processInfo.systemUptime + Self.holdGrace
-        openingMouseLocation = NSEvent.mouseLocation
         images = images.filter { image in all.contains { $0.identifier == image.key } }
+        view.resetScroll()
         layoutPanel()
         panel.alphaValue = 0
+        panel.ignoresMouseEvents = true
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(nil)
         LatencyMeter.shared.record(.switcher, since: eventTime)
         interceptor.start()
 
-        revealTimer = schedule(after: 0.06) { [weak self] in self?.panel.alphaValue = 1 }
+        revealTimer = schedule(after: 0.06) { [weak self] in self?.revealPanel() }
         holdTimer = schedule(after: 1.0 / 120, repeats: true) { [weak self] in self?.checkHold() }
         registry.refresh()
         if style == .thumbnails { captureThumbnails() }
@@ -416,11 +450,20 @@ final class SwitcherController {
         isParked = true
         stopRepeating()
         holdTimer?.invalidate()
-        revealTimer?.invalidate()
-        panel.alphaValue = 1
+        holdTimer = nil
+        revealPanel()
         view.setParked(true)
         panel.makeFirstResponder(view.search)
         moveInsertionPointToEnd()
+    }
+
+    private func revealPanel() {
+        revealTimer?.invalidate()
+        revealTimer = nil
+        guard isActive else { return }
+        panel.alphaValue = 1
+        panel.ignoresMouseEvents = false
+        pointerGuard.reveal(at: NSEvent.mouseLocation)
     }
 
     private func moveInsertionPointToEnd() {
@@ -474,15 +517,20 @@ final class SwitcherController {
 
     private func dismiss() {
         isActive = false
+        isDoubleTap = false
         interceptor.stop(draining: closingKey)
         closingKey = nil
         revealTimer?.invalidate()
+        revealTimer = nil
         holdTimer?.invalidate()
+        holdTimer = nil
         stopRepeating()
         captureTask?.cancel()
         peekTimer?.invalidate()
+        peekTimer = nil
         peek.hide()
         isParked = false
+        panel.ignoresMouseEvents = false
         panel.orderOut(nil)
     }
 
@@ -501,6 +549,7 @@ final class SwitcherController {
     }
 
     private func advance(by offset: Int) {
+        pointerGuard.reset(at: NSEvent.mouseLocation)
         selection.advance(by: offset)
         selectionChanged()
     }
@@ -530,13 +579,37 @@ final class SwitcherController {
             return key.matches(query)
         }
         selection = SwitcherSelection(count: windows.count, startsOnCurrent: query.isEmpty && current != nil && windows.first?.identifier == current, reversed: false)
+        pointerGuard.reset(at: NSEvent.mouseLocation)
+        view.resetScroll()
         layoutPanel()
     }
 
     private func handleKey(_ event: NSEvent) -> Bool {
         let editor = view.search.currentEditor() as? NSTextView
         if editor?.hasMarkedText() == true { return false }
-        let isHolding = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue)).contains(holdFlags)
+        let eventFlags = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue))
+        let isHolding = eventFlags.contains(holdFlags)
+        if !isParked, !holdFlags.isEmpty, !isHolding {
+            switch Int(event.keyCode) {
+            case kVK_Escape:
+                if !event.isARepeat {
+                    closingKey = event.keyCode
+                    defer { closingKey = nil }
+                    dismiss()
+                }
+                return true
+            case kVK_Return, kVK_ANSI_KeypadEnter:
+                if !event.isARepeat {
+                    closingKey = event.keyCode
+                    defer { closingKey = nil }
+                    commit()
+                }
+                return true
+            default:
+                commit()
+                return false
+            }
+        }
         let commandModifier: NSEvent.ModifierFlags = !isParked && holdFlags.contains(.maskCommand) ? .control : .command
         if event.modifierFlags.contains(commandModifier) {
             switch Int(event.keyCode) {
@@ -568,8 +641,12 @@ final class SwitcherController {
                 filter("")
             }
         case kVK_Tab: advance(by: isBackwards ? -1 : 1)
-        case kVK_LeftArrow where query.isEmpty || !isParked: advance(by: -1)
-        case kVK_RightArrow where query.isEmpty || !isParked: advance(by: 1)
+        case kVK_LeftArrow where query.isEmpty || !isParked:
+            isDoubleTap = false
+            advance(by: -1)
+        case kVK_RightArrow where query.isEmpty || !isParked:
+            isDoubleTap = false
+            advance(by: 1)
         case kVK_UpArrow: move(rows: -1)
         case kVK_DownArrow: move(rows: 1)
         case kVK_Return, kVK_ANSI_KeypadEnter: commit()
@@ -587,7 +664,9 @@ final class SwitcherController {
     }
 
     private func move(rows: Int) {
+        isDoubleTap = false
         if view.columns == 1 { return advance(by: rows) }
+        pointerGuard.reset(at: NSEvent.mouseLocation)
         selection.moveRow(by: rows, columns: view.columns)
         selectionChanged()
     }

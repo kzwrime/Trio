@@ -79,6 +79,23 @@ private func textEntry(_ text: String, at date: Date = Date()) -> ClipboardEntry
         #expect(SwitcherSelection(count: 1, startsOnCurrent: true, reversed: false).index == 0)
         #expect(SwitcherSelection(count: 3, startsOnCurrent: false, reversed: false).index == 0)
     }
+
+    @Test func pointerGuardIgnoresHiddenPanelJitterAndSameTile() {
+        var guardState = SwitcherPointerGuard()
+        func select(_ index: Int, current: Int, at point: CGPoint) -> Bool {
+            guardState.shouldSelect(index: index, current: current, pointer: point)
+        }
+        guardState.begin(at: CGPoint(x: 500, y: 500))
+        #expect(!select(3, current: 1, at: CGPoint(x: 620, y: 500)))
+        guardState.reveal(at: CGPoint(x: 620, y: 500))
+        #expect(!select(3, current: 1, at: CGPoint(x: 628, y: 505)))
+        #expect(select(3, current: 1, at: CGPoint(x: 640, y: 500)))
+        #expect(!select(3, current: 3, at: CGPoint(x: 641, y: 500)))
+        #expect(select(4, current: 3, at: CGPoint(x: 642, y: 540)))
+        guardState.reset(at: CGPoint(x: 642, y: 540))
+        #expect(!select(4, current: 2, at: CGPoint(x: 645, y: 542)))
+        #expect(select(4, current: 2, at: CGPoint(x: 660, y: 540)))
+    }
 }
 
 @Suite struct ClipboardTests {
@@ -203,6 +220,22 @@ private func textEntry(_ text: String, at date: Date = Date()) -> ClipboardEntry
 
     @Test func retinaCropUsesPixelCoordinates() {
         #expect(Geometry.pixelCrop(CGRect(x: 10, y: 20, width: 30, height: 40), imageHeight: 200, scale: CGSize(width: 2, height: 2)) == CGRect(x: 20, y: 80, width: 60, height: 80))
+    }
+
+    @Test func screenIndexHandlesDisplayEdgesAndMultiMonitorSeams() {
+        let top = CGRect(x: 0, y: 0, width: 1_920, height: 1_080)
+        let bottom = CGRect(x: 0, y: -982, width: 1_512, height: 982)
+        let frames = [top, bottom]
+        #expect(Geometry.screenIndex(for: CGPoint(x: 960, y: 1_080), in: frames) == 0)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 1_920, y: 540), in: frames) == 0)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 1_920, y: 1_080), in: frames) == 0)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 1_700, y: 0), in: frames) == 0)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 500, y: 0), in: frames) == 1)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 1_512, y: -500), in: frames) == 1)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 500, y: -982), in: frames) == 1)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 1_925, y: 540), in: frames) == 0)
+        #expect(Geometry.screenIndex(for: CGPoint(x: -4, y: -500), in: frames) == 1)
+        #expect(Geometry.screenIndex(for: CGPoint(x: 10, y: 10), in: []) == nil)
     }
 
     @Test func handlesResizeAcrossOppositeEdge() {

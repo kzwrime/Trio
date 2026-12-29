@@ -103,6 +103,28 @@ public enum Geometry {
         )
     }
 
+    public static func screenIndex(for point: CGPoint, in frames: [CGRect]) -> Int? {
+        if let exact = frames.firstIndex(where: {
+            point.x >= $0.minX && point.x < $0.maxX && point.y > $0.minY && point.y <= $0.maxY
+        }) {
+            return exact
+        }
+        if let inclusive = frames.firstIndex(where: {
+            point.x >= $0.minX && point.x <= $0.maxX && point.y >= $0.minY && point.y <= $0.maxY
+        }) {
+            return inclusive
+        }
+        return frames.enumerated().min { left, right in
+            distanceSquared(from: point, to: left.element) < distanceSquared(from: point, to: right.element)
+        }?.offset
+    }
+
+    private static func distanceSquared(from point: CGPoint, to rect: CGRect) -> CGFloat {
+        let deltaX = point.x < rect.minX ? rect.minX - point.x : (point.x > rect.maxX ? point.x - rect.maxX : 0)
+        let deltaY = point.y < rect.minY ? rect.minY - point.y : (point.y > rect.maxY ? point.y - rect.maxY : 0)
+        return deltaX * deltaX + deltaY * deltaY
+    }
+
     public static func pixelCrop(_ rect: CGRect, imageHeight: Int, scale: CGSize) -> CGRect {
         let left = (rect.minX * scale.width).rounded()
         let right = (rect.maxX * scale.width).rounded()

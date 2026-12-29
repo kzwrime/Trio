@@ -1,5 +1,6 @@
 import AppKit
 import os
+import TrioCore
 
 enum Log {
     static let general = Logger(subsystem: "local.trio.app", category: "general")
@@ -126,8 +127,11 @@ enum Appearance {
 
 extension NSScreen {
     static var underMouse: NSScreen {
-        let location = NSEvent.mouseLocation
-        return screens.first { NSMouseInRect(location, $0.frame, false) } ?? main ?? screens[0]
+        let availableScreens = screens
+        if let index = Geometry.screenIndex(for: NSEvent.mouseLocation, in: availableScreens.map(\.frame)) {
+            return availableScreens[index]
+        }
+        return main ?? availableScreens[0]
     }
 
     static var primaryHeight: CGFloat { screens.first?.frame.height ?? 0 }

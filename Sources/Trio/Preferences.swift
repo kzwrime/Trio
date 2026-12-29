@@ -43,7 +43,7 @@ final class Preferences: ObservableObject {
     @Published var excludedApplications: [String] { didSet { store(excludedApplications, "excludedApplications") } }
 
     init() {
-        defaults.register(defaults: ["recordsClipboard": true, "filtersSecrets": true, "lifetimeHours": 8, "parksOnDoubleTap": true, "peeksWindows": true, "peekDelay": 0.4, "nextPeekDelay": 0.2, "captureDelay": 3, "scrollsAutomatically": true])
+        defaults.register(defaults: ["recordsClipboard": true, "filtersSecrets": true, "lifetimeHours": 8, "parksOnDoubleTap": false, "peeksWindows": true, "peekDelay": 0.4, "nextPeekDelay": 0.2, "captureDelay": 3, "scrollsAutomatically": true])
         let saved = defaults.data(forKey: "shortcuts").flatMap { try? JSONDecoder().decode([HotKeyAction: Shortcut].self, from: $0) } ?? [:]
         shortcuts = HotKeyAction.merged(saved)
         switcherStyle = defaults.string(forKey: "switcherStyle").flatMap(SwitcherStyle.init) ?? .thumbnails

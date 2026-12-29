@@ -758,6 +758,35 @@ final class Harness: NSObject, NSApplicationDelegate {
         switcher.cancel()
         check("closing the switcher releases the shortcuts", !switcher.capturesHotKeys)
 
+        switcher.parksOnDoubleTap = false
+        let tapTime = ProcessInfo.processInfo.systemUptime
+        switcher.press(reversed: false, sameApplicationOnly: false, holding: .maskAlternate, eventTime: tapTime)
+        check("hidden switcher ignores mouse events until revealed", switcher.window.alphaValue == 0 && switcher.window.ignoresMouseEvents)
+        switcher.press(reversed: false, sameApplicationOnly: false, holding: .maskAlternate, eventTime: tapTime + 0.05)
+        modifiers([])
+        check("quick double tab commits when double-tap parking is off", !switcher.isActive && !switcher.isParked)
+
+        switcher.parksOnDoubleTap = true
+        let reverseTime = ProcessInfo.processInfo.systemUptime
+        switcher.press(reversed: false, sameApplicationOnly: false, holding: .maskAlternate, eventTime: reverseTime)
+        switcher.press(reversed: true, sameApplicationOnly: false, holding: .maskAlternate, eventTime: reverseTime + 0.05)
+        modifiers([])
+        check("reversing on second press does not park", !switcher.isActive && !switcher.isParked)
+        switcher.parksOnDoubleTap = false
+
+        press()
+        key(" ", code: UInt16(kVK_Space), modifiers: [], in: switcher.window)
+        check("unmodified key after releasing modifier commits instead of parking", !switcher.isActive && !switcher.isParked)
+
+        press()
+        await pause(90)
+        check("already-released modifier commits before revealing panel", !switcher.isActive && switcher.window.alphaValue == 0)
+
+        switcher.press(reversed: false, sameApplicationOnly: false, holding: [], eventTime: ProcessInfo.processInfo.systemUptime)
+        await pause(120)
+        check("revealed switcher accepts mouse events", switcher.window.alphaValue == 1 && !switcher.window.ignoresMouseEvents)
+        switcher.cancel()
+
         switcher.peekDelay = 0.4
         switcher.nextPeekDelay = 0.2
         press()

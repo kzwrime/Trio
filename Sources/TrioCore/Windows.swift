@@ -153,3 +153,37 @@ public struct SwitcherSelection: Equatable {
         if removedIndex < index || index >= count { index = max(0, index - 1) }
     }
 }
+
+public struct SwitcherPointerGuard: Equatable {
+    public private(set) var isVisible = false
+    public private(set) var anchor = CGPoint.zero
+    public private(set) var isUnlocked = false
+
+    public init() {}
+
+    public mutating func begin(at point: CGPoint) {
+        isVisible = false
+        anchor = point
+        isUnlocked = false
+    }
+
+    public mutating func reveal(at point: CGPoint) {
+        isVisible = true
+        anchor = point
+        isUnlocked = false
+    }
+
+    public mutating func reset(at point: CGPoint) {
+        anchor = point
+        isUnlocked = false
+    }
+
+    public mutating func shouldSelect(index: Int, current: Int, pointer: CGPoint, threshold: CGFloat = 12) -> Bool {
+        guard isVisible else { return false }
+        if !isUnlocked {
+            guard hypot(pointer.x - anchor.x, pointer.y - anchor.y) > threshold else { return false }
+            isUnlocked = true
+        }
+        return index != current
+    }
+}

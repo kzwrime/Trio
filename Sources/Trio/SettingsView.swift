@@ -204,7 +204,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 Toggle(isOn: $preferences.parksOnDoubleTap) {
                     Text("快速连按两下停在搜索框")
-                    Text("关闭后，连按两下松手会直接切换到第三个窗口。按空格随时可以停住。")
+                    Text("开启后，快速连按两下松手会停在搜索框；关闭时会直接切换到第三个窗口。按空格随时可以停住。")
                 }
                 Toggle(isOn: $preferences.peeksWindows) {
                     Text("停留时预览窗口")
